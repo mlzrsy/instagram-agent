@@ -1,0 +1,8 @@
+google-genai
+python-dotenv
+pyyaml
+pydantic
+jinja2
+playwright
+certifi
+cloudinary

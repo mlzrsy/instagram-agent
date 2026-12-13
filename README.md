@@ -1,0 +1,33 @@
+# Instagram İçerik Agent'ı
+
+Mobil uygulama / ASO / growth konusunda her gün bir Instagram carousel'i üreten ve @mel.techgirl hesabında kendi kendine paylaşan agent.
+
+## Nasıl çalışır
+Her gün GitHub Actions `src/run.py`'yi çalıştırır:
+1. **Konu seç:** `config.yaml` → `topics` listesinden daha önce paylaşılmamış ilk konu (`data/history.json`). Liste bitince model geçmişe bakıp yeni konu önerir.
+2. **Yaz:** Gemini, `prompts/writer.md` kurallarıyla slaytları, caption'ı ve hashtag'leri yapılandırılmış JSON olarak üretir.
+3. **Kontrol et:** slayt sayısı, uzunluklar, hashtag biçimi, yasaklı ifadeler. Geçmezse hatalarla birlikte yeniden yazdırılır (en fazla 2 deneme). Yine geçmezse o gün **paylaşılmaz**.
+4. **Çiz:** Jinja şablonu + Playwright → 1080x1350 PNG.
+5. **Paylaş:** Cloudinary'ye yükle → Instagram carousel (`is_ai_generated=true`).
+6. **Hafızaya yaz:** `data/history.json` (aynı gün iki kez paylaşmaz, konu tekrarlamaz).
+
+## Kontrol (kod bilmeden)
+- **Durdurmak:** GitHub → Actions → "Gunluk Instagram paylasimi" → `...` → **Disable workflow** (telefondan da olur). Ya da `config.yaml` → `paused: true`
+- **Paylaşmadan denemek:** Actions → Run workflow → mode: `dry-run` (slaytlar çalışmanın "Artifacts" bölümüne düşer)
+- **Konu/ton/model:** `config.yaml`; yazım kuralları `prompts/writer.md`
+- **Saat:** `.github/workflows/daily.yml` → `cron` satırı (UTC; Türkiye = UTC+3)
+- **Yanlış gönderi:** Instagram uygulamasından elle sil
+
+## Gizli bilgiler
+GitHub → Settings → Secrets and variables → Actions: `GEMINI_API_KEY`, `IG_ACCESS_TOKEN`, `CLOUDINARY_URL`. Lokalde `.env` (asla commit edilmez).
+
+## Kurulum (Mac)
+```bash
+cd ~/Documents/instagram-agent
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+cp .env.example .env      # sonra .env'i ac ve anahtarlari yaz
+python src/run.py --dry-run
+```

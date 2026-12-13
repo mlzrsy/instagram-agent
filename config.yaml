@@ -1,0 +1,42 @@
+# ---- Kontrol ----
+paused: false      # true yaparsan agent hiçbir şey yapmaz (acil durdurma)
+dry_run: false     # true iken içerik üretir ama Instagram'a PAYLAŞMAZ
+# Paylaşım saati: .github/workflows/daily.yml içindeki cron satırı (şu an her gün ~10:23)
+
+# ---- Model ----
+model: gemini-3.8-flash
+temperature: 0.7
+thinking_level: low   # low = hızlı, high = daha uzun düşünür. Boş bırakılırsa model varsayılanı
+
+# ---- İçerik ----
+language: Türkçe
+slide_count: 7
+niche: "Mobil uygulama geliştiricileri için ASO ve growth"
+tone: "Samimi, net, uygulanabilir; jargonu açıkla; abartılı vaat yok"
+audience: "Bağımsız mobil uygulama geliştiricileri ve küçük ekipler"
+
+# Bu ifadeler geçen içerik paylaşılmaz (yazar yeniden dener, olmazsa o gün atlanır)
+banned_phrases:
+  - "garanti"
+  - "kesin sonuç"
+  - "zengin ol"
+
+# Sırayla kullanılır; daha önce paylaşılanlar atlanır. Liste bitince agent yeni konu üretir.
+topics:
+  - "App Store ekran görüntüleri ile dönüşüm oranını artırma"
+  - "Uygulama başlığı ve subtitle'da anahtar kelime seçimi"
+  - "Kullanıcı yorumlarını (review) artırmanın doğru zamanı"
+  - "Onboarding'de ilk 60 saniye"
+  - "Paywall A/B testinde sık yapılan hatalar"
+  - "Custom Product Pages ne zaman kullanılır"
+  - "Retention: D1, D7, D30 ne anlatır"
+
+# ---- Marka / görsel ----
+brand:
+  handle: "@mel.techgirl"
+  tag: "ASO & Growth"   # kapak slaytındaki sarı etiket
+  footer: ""
+
+# ---- Instagram ----
+instagram:
+  user_id: "17841480503443041"   # mel.techgirl hesap kodu (gizli değil)

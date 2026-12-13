@@ -1,0 +1,68 @@
+name: Gunluk Instagram paylasimi
+
+on:
+  schedule:
+    # Her gun 07:23 UTC = 10:23 Turkiye saati. Saati degistirmek icin bu satiri duzenle.
+    # (GitHub zamanlanmis isleri bazen 5-30 dk gec baslatir.)
+    - cron: "23 7 * * *"
+  workflow_dispatch:   # Actions sekmesinden "Run workflow" ile elle calistirma
+    inputs:
+      mode:
+        description: "Calistirma modu"
+        type: choice
+        default: dry-run
+        options: [dry-run, config, live]
+
+permissions:
+  contents: write      # data/history.json'u (hafiza) geri kaydetmek icin
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Kurulum
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Agent'i calistir
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          MODE: ${{ github.event.inputs.mode || 'config' }}
+        run: |
+          case "$MODE" in
+            dry-run) python src/run.py --dry-run ;;
+            live)    python src/run.py --live ;;
+            *)       python src/run.py ;;
+          esac
+
+      - name: Hafizayi kaydet
+        if: success()
+        run: |
+          git config user.name "instagram-agent"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/history.json
+          git diff --cached --quiet || (git commit -m "Paylasim kaydi: $(date -u +%F)" && git push)
+
+      - name: Slaytlari sakla (kontrol icin)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slides
+          path: output/
+          if-no-files-found: ignore
+          retention-days: 14
