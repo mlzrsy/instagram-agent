@@ -12,5 +12,13 @@
     "permalink": "https://www.instagram.com/p/Dg7LmvMjZPK/",
     "model": "gemini-3.8-flash",
     "seconds": 132
+  },
+  {
+    "date": "2026-12-15",
+    "topic": "Kullanıcı yorumlarını (review) artırmanın doğru zamanı",
+    "media_id": "18654493987011853",
+    "permalink": "https://www.instagram.com/p/Dg9t_v-jyVu/",
+    "model": "gemini-3.8-flash",
+    "seconds": 330
   }
 ]
