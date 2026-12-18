@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 import yaml
 from dotenv import load_dotenv
 from google import genai
+from google.genai import errors as genai_errors
 from pydantic import BaseModel
 
 from hello_llm import Carousel, build_system_prompt
@@ -31,6 +32,30 @@ HISTORY = ROOT / "data" / "history.json"
 TZ = ZoneInfo("Europe/Istanbul")
 MAX_ATTEMPTS = 2
 HASHTAG_RE = re.compile(r"^#[a-z0-9_]+$", re.IGNORECASE)
+# Gemini "yogunluk" (503) gibi gecici hatalarda bekleme sureleri (saniye)
+RETRY_WAITS = [30, 90, 180, 300]
+
+
+# ---------- Model cagrisi: gecici hatalarda bekle, tekrar dene, gerekirse yedek modele gec ----------
+def generate(client: genai.Client, cfg: dict, **kwargs):
+    models = [cfg["model"], *(cfg.get("fallback_models") or [])]
+    last_error = None
+    for model in models:
+        for i, wait in enumerate([0, *RETRY_WAITS], 1):
+            if wait:
+                print(f"  ... {wait} sn bekleniyor, sonra tekrar denenecek ({model}, deneme {i})")
+                time.sleep(wait)
+            try:
+                return client.models.generate_content(model=model, **kwargs)
+            except genai_errors.ServerError as e:      # 500/503: model yogun ya da gecici sorun
+                last_error = e
+            except genai_errors.ClientError as e:      # 429: dakika basi kota; digerleri gercek hata
+                if e.code != 429:
+                    raise
+                last_error = e
+            print(f"  ! {model}: gecici hata ({last_error.code})")
+        print(f"  ! {model} cevap vermedi; varsa yedek modele geciliyor")
+    raise last_error
 
 
 # ---------- Hafiza ----------
@@ -55,9 +80,18 @@ def pick_topic(cfg: dict, history: list[dict], client: genai.Client) -> str:
             return t
     # Konu havuzu bitti -> model gecmise bakip yeni bir konu onerir
     print("Konu havuzu bitti, model yeni konu oneriyor...")
-    past = "\n".join(f"- {h['topic']}" for h in history[-60:])
-    resp = client.models.generate_content(
-        model=cfg["model"],
+    past = "\n".join(f"- {h['topic']}" for h in history[-200:])
+    for _ in range(3):  # model eski bir konuyu onerirse tekrar sor
+        topic = _suggest_topic(cfg, past, client)
+        if topic.strip().lower() not in used:
+            return topic
+        print(f"  ! Onerilen konu daha once islenmis: {topic}")
+    raise SystemExit("HATA: Yeni (tekrarsiz) konu bulunamadi; bugun PAYLASILMADI.")
+
+
+def _suggest_topic(cfg: dict, past: str, client: genai.Client) -> str:
+    resp = generate(
+        client, cfg,
         contents=(f"Alan: {cfg['niche']}\nHedef kitle: {cfg['audience']}\n"
                   f"Daha once islenen konular:\n{past}\n\n"
                   "Bunlardan FARKLI, tek bir Instagram carousel'ine sigacak, somut ve "
@@ -75,8 +109,8 @@ def write_carousel(cfg: dict, topic: str, client: genai.Client, feedback: list[s
     if feedback:
         prompt += ("\n\nOnceki taslak su kontrollerden gecemedi, bunlari duzelterek bastan yaz:\n"
                    + "\n".join(f"- {f}" for f in feedback))
-    resp = client.models.generate_content(
-        model=cfg["model"],
+    resp = generate(
+        client, cfg,
         contents=prompt,
         config={"system_instruction": build_system_prompt(cfg), "temperature": cfg["temperature"],
                 "response_mime_type": "application/json", "response_schema": Carousel, **thinking},

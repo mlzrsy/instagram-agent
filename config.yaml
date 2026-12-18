@@ -5,6 +5,9 @@ dry_run: false     # true iken içerik üretir ama Instagram'a PAYLAŞMAZ
 
 # ---- Model ----
 model: gemini-3.8-flash
+# Ana model yogunken (503) sirayla denenecek yedek modeller. Ornek: ["baska-model-adi"]
+# Anahtarinin eristigi modelleri gormek icin: python src/list_models.py
+fallback_models: []
 temperature: 0.7
 thinking_level: low   # low = hızlı, high = daha uzun düşünür. Boş bırakılırsa model varsayılanı
 
