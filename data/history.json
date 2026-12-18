@@ -20,5 +20,13 @@
     "permalink": "https://www.instagram.com/p/Dg9t_v-jyVu/",
     "model": "gemini-3.8-flash",
     "seconds": 330
+  },
+  {
+    "date": "2026-12-18",
+    "topic": "Onboarding'de ilk 60 saniye",
+    "media_id": "18104975618394718",
+    "permalink": "https://www.instagram.com/p/DhGZgghmwOI/",
+    "model": "gemini-3.8-flash",
+    "seconds": 123
   }
 ]
