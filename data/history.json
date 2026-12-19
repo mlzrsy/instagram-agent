@@ -28,5 +28,13 @@
     "permalink": "https://www.instagram.com/p/DhGZgghmwOI/",
     "model": "gemini-3.8-flash",
     "seconds": 123
+  },
+  {
+    "date": "2026-12-19",
+    "topic": "Paywall A/B testinde sık yapılan hatalar",
+    "media_id": "18127661261061599",
+    "permalink": "https://www.instagram.com/p/DhH27fKjVgc/",
+    "model": "gemini-3.8-flash",
+    "seconds": 211
   }
 ]
