@@ -1,12 +1,13 @@
 // Zaman cizelgesini (timeline.json) kare kare cizer. frame(i) -> JPEG (data URL).
 const W = 1080, H = 1920, out = document.getElementById('out'), g2 = out.getContext('2d', {alpha: false});
-let D, R, cam, cur = -1, S = null;
+let photo = null, D, R, cam, cur = -1, S = null;
 const T0 = .2; // altin panel gecisinin yari suresi
 
 async function setup(data) {
   D = data; L = T[D.lang] || T.tr;
   const probe = 'AaĞğİıŞşÇçÖöÜü→✓';
   await Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 40px P`, probe)));
+  if (D.photo) { const im = new Image(); im.src = D.photo; try { await im.decode(); photo = im; } catch (e) { console.log('foto acilamadi'); } }
   R = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
   R.setPixelRatio(1); R.setSize(720, 1280, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
@@ -71,7 +72,7 @@ function shot(sc, t) {
 function outro(sc, t) {
   const u = t - sc.start; g2.fillStyle = '#141414'; g2.fillRect(0, 0, W, H); let gr = g2.createRadialGradient(W / 2, 680, 50, W / 2, 680, 900); gr.addColorStop(0, '#F2C94C3a'); gr.addColorStop(1, '#0000'); g2.fillStyle = gr; g2.fillRect(0, 0, W, H);
   S.who.userData.update(u, u > 1.6 ? 'cheer' : 'wave', false); cam.position.set(0, 1.5, 5.6); cam.lookAt(0, 1.05, 0); R.render(S.scene, cam);
-  const k = back(u / .5); pop(W / 2, 640, k, () => { g2.beginPath(); g2.arc(0, 0, 250, 0, 7); g2.fillStyle = C.gold; g2.fill(); g2.save(); g2.beginPath(); g2.arc(0, 0, 234, 0, 7); g2.clip(); g2.drawImage(R.domElement, 0, 240, 720, 720, -234, -234, 468, 468); g2.restore(); });
+  const k = back(u / .5); pop(W / 2, 640, k, () => { g2.beginPath(); g2.arc(0, 0, 250, 0, 7); g2.fillStyle = C.gold; g2.fill(); g2.save(); g2.beginPath(); g2.arc(0, 0, 234, 0, 7); g2.clip(); if (photo) { const m = Math.min(photo.width, photo.height); g2.imageSmoothingQuality = 'high'; g2.drawImage(photo, (photo.width - m) / 2, (photo.height - m) / 2, m, m, -234, -234, 468, 468); } else g2.drawImage(R.domElement, 0, 240, 720, 720, -234, -234, 468, 468); g2.restore(); });
   tx(g2, D.brand.handle, W / 2, 960, 64, '#fff', 800, 'center'); wrap(D.outro.line.split(' '), '500 44px P', 820).forEach((l, i) => tx(g2, l.join(' '), W / 2, 1045 + i * 58, 44, '#d9d9d9', 500, 'center'));
   const on = u > 1.6; pop(W / 2, 1220, back((u - .5) / .4) * (Math.abs(u - 1.62) < .09 ? .92 : 1), () => { rr(g2, -230, -52, 460, 104, 28, on ? '#3a3a44' : C.pill); tx(g2, on ? D.outro.following : D.outro.follow, 0, 3, 44, on ? '#fff' : '#15151c', 800, 'center'); });
   captions(sc, t);

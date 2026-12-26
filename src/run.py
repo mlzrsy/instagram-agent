@@ -25,7 +25,7 @@ from pydantic import BaseModel
 
 from hello_llm import Carousel, build_system_prompt
 import video
-from publish import (build_caption, configure_cloudinary, prepare_reel, publish_carousel,
+from publish import (build_caption, configure_cloudinary, prepare_reel, profile_photo, publish_carousel,
                      publish_container, upload_images, upload_reel)
 from render import render
 
@@ -243,7 +243,7 @@ def main() -> None:
         try:
             content = approved(write_script, check_video, cfg, topic, client)
             (out / "script.json").write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
-            reel = video.produce(content, cfg, client, with_retry)
+            reel = video.produce(content, cfg, client, with_retry, profile_photo(ig_id, token) if token else None)
             if not dry_run:
                 print("\nVideo Instagram'a yukleniyor...", flush=True)
                 configure_cloudinary()

@@ -297,7 +297,7 @@ def make_timeline(script: dict, cfg: dict, times: list, voice_len: float) -> dic
             "outro": {"line": texts["outro_line"], "follow": texts["follow"], "following": texts["following"]}, "scenes": scenes}
 
 
-def produce(script: dict, cfg: dict, client, retry) -> tuple[Path, Path]:
+def produce(script: dict, cfg: dict, client, retry, photo: str | None = None) -> tuple[Path, Path]:
     v = cfg["video"]
     blocks = [s["narration"].strip() for s in script["scenes"]] + [v["texts"][v["language"]]["outro_voice"]]
     words = " ".join(blocks).split()
@@ -312,6 +312,7 @@ def produce(script: dict, cfg: dict, client, retry) -> tuple[Path, Path]:
     else:
         raise RuntimeError("Seslendirme metinle ortusmuyor; video uretilmedi.")
     tl = make_timeline(script, cfg, times, secs)
+    tl["photo"] = photo
     mix = music(tl["duration"], [s["start"] for s in tl["scenes"][1:]])
     at = int(.25 * SR)
     voice = voice * (.8 / max(.05, float(np.abs(voice).max())))

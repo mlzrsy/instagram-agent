@@ -10,6 +10,7 @@ Akis (Instagram Content Publishing API):
   3) Bu container'lari iceren CAROUSEL container olusturulur (caption + AI etiketi)
   4) media_publish ile yayinlanir
 """
+import base64
 import json
 import os
 import ssl
@@ -112,6 +113,17 @@ def publish_carousel(ig_id: str, token: str, image_urls: list[str], caption: str
     published = graph("POST", f"{ig_id}/media_publish", token, {"creation_id": carousel["id"]})
     info = graph("GET", published["id"], token, {"fields": "permalink"})
     return {"media_id": published["id"], "permalink": info.get("permalink")}
+
+
+def profile_photo(ig_id: str, token: str) -> str | None:
+    """Hesabin guncel Instagram profil fotografi (data URL). Alinamazsa None: kapanista karakter gorunur."""
+    try:
+        url = graph("GET", ig_id, token, {"fields": "profile_picture_url"})["profile_picture_url"]
+        with urllib.request.urlopen(url, timeout=30, context=SSL_CTX) as r:
+            return f"data:{r.headers.get_content_type()};base64,{base64.b64encode(r.read()).decode()}"
+    except Exception as e:
+        print(f"  ! Profil fotografi alinamadi ({type(e).__name__}); kapanista karakter kullanilacak.")
+        return None
 
 
 def upload_reel(video: Path, cover: Path) -> tuple[str, str]:
