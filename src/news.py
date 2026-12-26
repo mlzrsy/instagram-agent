@@ -90,19 +90,26 @@ def find(cfg: dict, history: list[dict], generate) -> dict | None:
     past = "\n".join(f"- {h['topic']}" for h in history[-80:])
     listing = json.dumps([{"id": i, "site": domain(x["url"]), **{k: x[k] for k in ("title", "date", "summary")}}
                           for i, x in enumerate(items)], ensure_ascii=False)
-    p = generate(cfg, contents=f"Daha once islenenler:\n{past}\n\nHaberler:\n{listing}", config={
-        "system_instruction": RULE + f"Hedef kitle: {cfg['audience']}. Bu kitleyi en cok ilgilendiren TEK teknoloji haberini sec: "
-            "yeni yapay zeka modeli ya da araci, App Store / Google Play kurali, iOS / Android ozelligi, gelistirici araci. "
-            "Siyaset, dava, soylenti, sizinti, hisse/yatirim ve kisiler hakkinda haber SECME. Daha once islenen olayi secme. "
-            "Uygun haber yoksa worth_posting=false. topic alanını doğru Türkçe karakterlerle (ç, ğ, ı, İ, ö, ş, ü) yaz.",
-        "temperature": .2, "response_mime_type": "application/json", "response_schema": Pick}).parsed
-    chosen = [items[i] for i in dict.fromkeys(p.item_ids) if 0 <= i < len(items)][:4]
-    if not p.worth_posting or not chosen or p.topic.strip().lower() in done:
-        return None
-    sites = list(dict.fromkeys(domain(x["url"]) for x in chosen))
-    official = any(s == o or s.endswith("." + o) for s in sites for o in cfg["news"]["official"])
-    if not official and len(sites) < 2:
-        print(f"  Haber tek ve resmi olmayan kaynakta ({sites[0]}), atlandi: {p.topic}")
+    rejected: list[str] = []
+    for _ in range(3):
+        p = generate(cfg, contents=f"Daha once islenenler:\n{past}\n\nElenenler:\n" + "\n".join(rejected) + f"\n\nHaberler:\n{listing}", config={
+            "system_instruction": RULE + f"Hedef kitle: {cfg['audience']}. Bu kitleyi en cok ilgilendiren TEK teknoloji haberini sec: "
+                "yeni yapay zeka modeli ya da araci, App Store / Google Play kurali, iOS / Android ozelligi, gelistirici araci. "
+                "Haber ya sirketin resmi sitesinden gelmeli ya da listede EN AZ 2 FARKLI sitede yer almali; o haberlerin hepsinin id'sini ver. "
+                "Siyaset, dava, soylenti, sizinti, hisse/yatirim, indirim ve kisiler hakkinda haber SECME. "
+                "Daha once islenen ya da elenen olayi secme. Uygun haber yoksa worth_posting=false. "
+                "topic alanını doğru Türkçe karakterlerle (ç, ğ, ı, İ, ö, ş, ü) yaz.",
+            "temperature": .2, "response_mime_type": "application/json", "response_schema": Pick}).parsed
+        chosen = [items[i] for i in dict.fromkeys(p.item_ids) if 0 <= i < len(items)][:4]
+        if not p.worth_posting or not chosen:
+            return None
+        sites = list(dict.fromkeys(domain(x["url"]) for x in chosen))
+        official = any(s == o or s.endswith("." + o) for s in sites for o in cfg["news"]["official"])
+        if p.topic.strip().lower() not in done and (official or len(sites) >= 2):
+            break
+        print(f"  Haber elendi (tek kaynak ya da tekrar): {p.topic}")
+        rejected.append(f"- {p.topic}")
+    else:
         return None
     texts = []
     for x in chosen:
