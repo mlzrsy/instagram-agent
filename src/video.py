@@ -85,6 +85,40 @@ def check_script(s: dict, cfg: dict) -> list[str]:
     return errors
 
 
+class Fixed(BaseModel):
+    texts: list[str]
+
+
+def _fold(w: str) -> str:
+    return re.sub(r"\s+", " ", w.translate(str.maketrans("çğıİöşüÇĞÖŞÜâîû", "cgiIosuCGOSUaiu"))).strip().lower()
+
+
+def polish(s: dict, cfg: dict, generate) -> dict:
+    """Ekran yazilarindaki eksik Turkce harfleri duzelttirir; harf disinda bir sey degismisse yok sayar."""
+    for x in s["scenes"]:
+        x["objects"] = sorted(dict.fromkeys(x["objects"]), key=lambda o: o != "phone")[:2]   # telefon hep ana nesne
+        if x["effect"] == "rain" and x["set"] not in ("street", "beach", "night_city"):
+            x["effect"] = "none"
+        if x["character"] == "none":
+            x["bubble"] = ""
+    if cfg["video"]["language"] != "tr":
+        return s
+    refs = [(s, "hook")] + [(x, k) for x in s["scenes"] for k in ("label", "bubble", "narration") if x[k].strip()]
+    old = [d[k] for d, k in refs]
+    light = {**cfg, "model": "gemini-3.5-flash-lite", "fallback_models": [cfg["model"]]}
+    new = generate(light, contents=json.dumps(old, ensure_ascii=False), config={
+        "system_instruction": "Listedeki Türkçe metinlerde eksik ya da yanlış Türkçe harfleri (ç, ğ, ı, İ, ö, ş, ü) düzelt. "
+                              "Örnek: 'Arama Esleme' -> 'Arama Eşleme'. Kelimeleri, sırayı ve noktalamayı DEĞİŞTİRME. "
+                              "Aynı sayıda metni aynı sırayla döndür.",
+        "temperature": 0, "response_mime_type": "application/json", "response_schema": Fixed}).parsed.texts
+    if len(new) == len(old):
+        for (d, k), o, n in zip(refs, old, new):
+            if n != o and _fold(n) == _fold(o):
+                print(f"  yazim: {o[:50]} -> {n[:50]}")
+                d[k] = n
+    return s
+
+
 # ---------- Ses ----------
 def synthesize(client, cfg: dict, text: str, retry) -> np.ndarray:
     """Butun anlatimi TEK istekte seslendirir (ucretsiz katmanda gunluk istek sayisi sinirli)."""

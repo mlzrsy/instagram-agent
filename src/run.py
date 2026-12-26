@@ -1,4 +1,4 @@
-"""Agent'in gunluk calismasi: konu sec -> yaz -> kontrol et -> ciz -> paylas -> hafizaya yaz.
+"""Agent'in gunluk calismasi: konu sec -> yaz -> kontrol et -> video/slayt uret -> paylas -> hafizaya yaz.
 
     python src/run.py              # config.yaml'daki dry_run'a uyar
     python src/run.py --dry-run    # her seyi yapar ama PAYLASMAZ
@@ -149,7 +149,8 @@ def write_script(cfg: dict, topic: str, client: genai.Client, feedback: list[str
     resp = generate(client, cfg, contents=prompt,
                     config={"system_instruction": video.system_prompt(cfg), "temperature": cfg["temperature"],
                             "response_mime_type": "application/json", "response_schema": video.VideoScript, **thinking})
-    return {**resp.parsed.model_dump(), "topic": topic}
+    script = video.polish(resp.parsed.model_dump(), cfg, lambda c, **k: generate(client, c, **k))
+    return {**script, "topic": topic}
 
 
 def approved(write, check_fn, cfg, topic, client) -> dict:

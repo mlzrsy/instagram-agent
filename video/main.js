@@ -1,7 +1,7 @@
 // Zaman cizelgesini (timeline.json) kare kare cizer. frame(i) -> JPEG (data URL).
 const W = 1080, H = 1920, out = document.getElementById('out'), g2 = out.getContext('2d', {alpha: false});
 let D, R, cam, cur = -1, S = null;
-const T0 = .28; // altin panel gecisinin yari suresi
+const T0 = .2; // altin panel gecisinin yari suresi
 
 async function setup(data) {
   D = data; L = T[D.lang] || T.tr;
@@ -47,7 +47,7 @@ function bubble(text, x, y, k, t) {
 function captions(sc, t) {
   const ws = sc.words; if (!ws.length) return; let c = ws.findIndex(c => t < c.e); if (c < 0) c = ws.length - 1; if (t > ws.at(-1).e + .35) return;
   // en fazla 4 kelimelik, noktalamada bolunen gruplar
-  let g = [], G = []; ws.forEach((w, i) => { g.push(i); if (g.length >= 4 || /[.,!?:;]$/.test(w.w) || i === ws.length - 1) { G.push(g); g = []; } });
+  let g = [], G = []; ws.forEach((w, i) => { g.push(i); const len = g.reduce((a, j) => a + ws[j].w.length + 1, 0), nx = ws[i + 1]?.w.length ?? 0; if (g.length >= 4 || len + nx > 30 || /[.!?]$/.test(w.w) || (g.length > 1 && /[,:;]$/.test(w.w)) || i === ws.length - 1) { G.push(g); g = []; } });
   const k = G.find(q => q.includes(c)), ls = wrap(k.map(i => ({...ws[i], i})), '800 66px P', 860);
   g2.lineJoin = 'round'; ls.forEach((l, r) => { g2.font = '800 66px P'; const sp = g2.measureText(' ').width, tot = l.reduce((a, w) => a + g2.measureText(w.w).width, 0) + sp * (l.length - 1); let x = W / 2 - tot / 2; const y = 1385 + r * 84;
     l.forEach(w => { const m = g2.measureText(w.w).width; g2.textAlign = 'left'; g2.textBaseline = 'middle'; g2.lineWidth = 14; g2.strokeStyle = '#000000b0'; g2.strokeText(w.w, x, y); g2.fillStyle = w.i === c && t >= w.s - .03 ? C.pill : '#fff'; g2.fillText(w.w, x, y); x += m + sp; }); });
