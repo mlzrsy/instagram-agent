@@ -127,7 +127,7 @@ def brief(n: dict) -> str:
             "bugun yapabilecegi tek sey. Tarafsiz ol, reklam dili kullanma. YALNIZCA asagidaki kaynaklarda yazan bilgileri kullan; "
             "tarih, sayi ve kosullari aynen aktar, kaynakta olmayan bir sey ekleme. Şirketin kendi iddiasını 'şirkete göre' diye belirt. "
             "Sınırlayıcı sözleri ASLA atma: 'iki kata kadar', 'uygun planlarda', 'koşullar var', 'bazı' gibi ifadeler hook, label, bubble ve caption'da da korunsun. "
-            "Ürün ve özellik adlarını çevirmeden, kaynaktaki gibi yaz. Geliştiriciye etkisini kesin vaat olarak değil, olasılık olarak anlat ('işine yarayabilir'). "
+            "hook haberin tek ana olayını söylesin; iki ayrı bilgiyi birleştirip yeni bir anlam çıkarma. Saat verirsen Türkiye saatini kullan. Ürün ve özellik adlarını çevirmeden, kaynaktaki gibi yaz. Geliştiriciye etkisini kesin vaat olarak değil, olasılık olarak anlat ('işine yarayabilir'). "
             + RULE + f"\n\n<kaynaklar>\n{n['source']}\n</kaynaklar>")
 
 

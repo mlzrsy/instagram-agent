@@ -24,7 +24,7 @@ video:
 news:
   enabled: true
   tag: "Teknoloji Haberi"
-  min_gap_hours: 4       # iki paylasim arasi en az bu kadar saat
+  min_gap_hours: 3       # iki paylasim arasi en az bu kadar saat
   max_age_hours: 72
   official: [apple.com, google.com, blog.google, googleblog.com, openai.com, anthropic.com, microsoft.com, meta.com]
   feeds:
@@ -49,7 +49,7 @@ news:
         İki modelin fiyatı da önceki sürümlerle aynı.
         Claude uygulamasında iki model de bütün ücretli planlarda var; ücretsiz planda varsayılan model Sonnet 5.6.
         Yılbaşı dönemi için uygun ücretli planlarda (Pro, Max, Ultra, Team ve bazı Enterprise) kullanım limitleri 2 kata kadar artırıldı.
-        Bu artış 21 Aralık'ta başladı, 3 Ocak'ta (Pasifik saatiyle 16.00) bitiyor. Uygun hesaplara otomatik uygulanıyor, koşullar var.
+        Bu artış 21 Aralık'ta başladı, 3 Ocak'ta Pasifik saatiyle 16.00'da, yani Türkiye saatiyle 4 Ocak 03.00'te bitiyor. Uygun hesaplara otomatik uygulanıyor, koşullar var.
         Ücretsiz plan bu artışa dahil değil. Bu bir token hediyesi değil, kullanım limiti artışı.
 
 # ---- Model ----
