@@ -161,11 +161,11 @@ def write_script(cfg: dict, topic: str, client: genai.Client, feedback: list[str
     return {**script, "topic": topic}
 
 
-def approved(write, check_fn, cfg, topic, client) -> dict:
+def approved(write, check_fn, cfg, topic, client, attempts: int = MAX_ATTEMPTS) -> dict:
     """Yaz -> kontrol et -> gerekirse hatalarla birlikte yeniden yazdir. Gecmezse hata."""
     feedback: list[str] = []
-    for attempt in range(1, MAX_ATTEMPTS + 1):
-        print(f"\n[{attempt}/{MAX_ATTEMPTS}] Icerik yaziliyor...", flush=True)
+    for attempt in range(1, attempts + 1):
+        print(f"\n[{attempt}/{attempts}] Icerik yaziliyor...", flush=True)
         draft = write(cfg, topic, client, feedback)
         feedback = check_fn(draft, cfg)
         if not feedback:
@@ -241,7 +241,9 @@ def share_story(cfg: dict, ig_id: str, token: str, video_url: str) -> None:
 
 def news_script(cfg: dict, history: list[dict], client) -> dict | None:
     """Haber videosu. Uygun haber yoksa ya da dogrulanamazsa sessizce atlanir."""
-    gen = lambda c, **k: generate(client, c, **k)
+    # Secme ve dogrulama yedek modelle baslar: ana modelin gunluk ucretsiz kotasi metin yazimina kalsin
+    order = [*(cfg.get("fallback_models") or [])[:1], cfg["model"], *(cfg.get("fallback_models") or [])[1:]]
+    gen = lambda c, **k: generate(client, {**c, "model": order[0], "fallback_models": order[1:]}, **k)
     item = news.find(cfg, history, gen)
     if not item:
         print("Bugun paylasmaya deger, dogrulanabilir haber yok; haber videosu atlandi.")
@@ -250,7 +252,7 @@ def news_script(cfg: dict, history: list[dict], client) -> dict | None:
 
     def check_news(s, c):
         return check_video(s, c) or news.verify(s, item, c, gen)
-    script = approved(lambda c, t, cl, fb: write_script(c, t, cl, fb, news.brief(item)), check_news, cfg, item["topic"], client)
+    script = approved(lambda c, t, cl, fb: write_script(c, t, cl, fb, news.brief(item)), check_news, cfg, item["topic"], client, attempts=3)
     script["caption"] = f"{script['caption']}\n\nKaynak: {', '.join(item['sites'])}"
     return script
 

@@ -118,7 +118,9 @@ def brief(n: dict) -> str:
     return (f"Haber: {n['topic']}\nBugunun tarihi: {date.today().isoformat()}\n\n"
             "Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) her alanda doğru kullan. Bu bir HABER videosu. Akis: ne oldu -> yeni olan ne -> mobil uygulama gelistiren biri icin ne anlama geliyor -> "
             "bugun yapabilecegi tek sey. Tarafsiz ol, reklam dili kullanma. YALNIZCA asagidaki kaynaklarda yazan bilgileri kullan; "
-            "tarih, sayi ve kosullari aynen aktar, kaynakta olmayan bir sey ekleme. Sirketin kendi iddiasini 'sirkete gore' diye belirt. "
+            "tarih, sayi ve kosullari aynen aktar, kaynakta olmayan bir sey ekleme. Şirketin kendi iddiasını 'şirkete göre' diye belirt. "
+            "Sınırlayıcı sözleri ASLA atma: 'iki kata kadar', 'uygun planlarda', 'koşullar var', 'bazı' gibi ifadeler hook, label, bubble ve caption'da da korunsun. "
+            "Ürün ve özellik adlarını çevirmeden, kaynaktaki gibi yaz. Geliştiriciye etkisini kesin vaat olarak değil, olasılık olarak anlat ('işine yarayabilir'). "
             + RULE + f"\n\n<kaynaklar>\n{n['source']}\n</kaynaklar>")
 
 
@@ -127,6 +129,6 @@ def verify(script: dict, n: dict, cfg: dict, generate) -> list[str]:
     v = generate(cfg, contents=f"<kaynaklar>\n{n['source']}\n</kaynaklar>\n\n<metin>\n{said}\n</metin>", config={
         "system_instruction": RULE + "Sen titiz bir dogrulama editorusun. Metindeki her olgusal iddiayi (tarih, sayi, isim, ozellik, kosul) "
             "kaynaklarla karsilastir. Kaynakta olmayan, yanlis ya da abartilan iddialari kisa kisa listele. "
-            "Genel tavsiye, yorum ve sorulari sorun sayma. Bugunun tarihi: " + date.today().isoformat(),
+            "Genel tavsiye, yorum, soru ve olasilik cumlelerini ('ise yarayabilir' gibi) ve anlami degistirmeyen kisaltmalari sorun sayma. Sorun yoksa bos liste dondur. Bugunun tarihi: " + date.today().isoformat(),
         "temperature": 0, "response_mime_type": "application/json", "response_schema": Verdict}).parsed
     return [f"Kaynakla uyusmuyor: {p}" for p in v.problems[:6]]
