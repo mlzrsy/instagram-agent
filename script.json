@@ -1,0 +1,109 @@
+{
+  "hook": "Claude Opus 5.6 Limiti Artırıldı",
+  "scenes": [
+    {
+      "narration": "Anthropic, yirmibir Aralık'ta Claude Opus beş nokta altı ve Sonnet beş nokta altı modellerini yayınladı.",
+      "set": "office",
+      "character": "dev",
+      "pose": "explain",
+      "objects": [
+        "phone"
+      ],
+      "screen": "notification",
+      "label": "Yeni Claude Sürümü",
+      "bubble": "",
+      "effect": "none"
+    },
+    {
+      "narration": "Şirkete göre Opus beş nokta altı kodlama, arayüz tasarımı ve üç de model üretiminde daha iyi.",
+      "set": "studio",
+      "character": "dev",
+      "pose": "point",
+      "objects": [
+        "puzzle",
+        "lightbulb"
+      ],
+      "screen": "store_listing",
+      "label": "Gelişmiş Kod ve Tasarım",
+      "bubble": "Şirkete göre daha iyi",
+      "effect": "none"
+    },
+    {
+      "narration": "Ayrıca üç de model oluşturup düzenlemeye yarayan Claude üç de Builds özelliği tanıtıldı.",
+      "set": "stage",
+      "character": "dev",
+      "pose": "think",
+      "objects": [
+        "gift"
+      ],
+      "screen": "store_listing",
+      "label": "3D Builds Özelliği",
+      "bubble": "",
+      "effect": "none"
+    },
+    {
+      "narration": "Fiyatlar önceki sürümle aynı kaldı. Ücretsiz planda ise varsayılan model Sonnet beş nokta altı oldu.",
+      "set": "store",
+      "character": "dev",
+      "pose": "idle",
+      "objects": [
+        "coins"
+      ],
+      "screen": "store_listing",
+      "label": "Fiyatlar Aynı Kaldı",
+      "bubble": "",
+      "effect": "none"
+    },
+    {
+      "narration": "Yılbaşı dönemi için uygun ücretli planlarda kullanım limitleri iki kata kadar artırıldı.",
+      "set": "night_city",
+      "character": "dev",
+      "pose": "cheer",
+      "objects": [
+        "calendar",
+        "clock"
+      ],
+      "screen": "store_listing",
+      "label": "Limitler 2 Kata Kadar",
+      "bubble": "İki kata kadar artış",
+      "effect": "none"
+    },
+    {
+      "narration": "Üç Ocak saat on altıya kadar sürecek bu dönem, uygulama kodlarken işine yarayabilir.",
+      "set": "space",
+      "character": "dev",
+      "pose": "explain",
+      "objects": [
+        "rocket"
+      ],
+      "screen": "store_listing",
+      "label": "3 Ocak Son Gün",
+      "bubble": "",
+      "effect": "none"
+    },
+    {
+      "narration": "Süre bitmeden uygun ücretli hesabındaki otomatik tanımlanan yeni limitleri kontrol edebilirsin.",
+      "set": "street",
+      "character": "dev",
+      "pose": "point",
+      "objects": [
+        "phone",
+        "checklist"
+      ],
+      "screen": "chart",
+      "label": "Hesabını Kontrol Et",
+      "bubble": "",
+      "effect": "none"
+    }
+  ],
+  "caption": "Anthropic yeni Claude Opus 5.6 ve Sonnet 5.6 modellerini duyurdu. Uygun ücretli planlarda kullanım limitleri 3 Ocak Pasifik saatiyle 16.00'ya kadar 2 kata kadar artırıldı. Bu süreçteki limit artışı geliştirme süreçlerinde işine yarayabilir. Yeni modelleri deneme fırsatın oldu mu?\n\nKaynak: anthropic.com, neowin.net",
+  "hashtags": [
+    "#claude",
+    "#anthropic",
+    "#ai",
+    "#indiedev",
+    "#appdevelopment",
+    "#software"
+  ],
+  "topic": "Claude Opus 5.6 çıktı, kullanım limitleri 3 Ocak'a kadar artırıldı"
+}
