@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import httpx
 import yaml
 from dotenv import load_dotenv
 from google import genai
@@ -36,25 +37,39 @@ HASHTAG_RE = re.compile(r"^#[a-z0-9_]+$", re.IGNORECASE)
 RETRY_WAITS = [30, 90, 180, 300]
 
 
+def _is_network_error(e: Exception) -> bool:
+    """Baglanti koptu / zaman asimi (httpx ya da httpx2; SDK surumune gore degisiyor)."""
+    names = {c.__name__ for c in type(e).__mro__}
+    return isinstance(e, (httpx.TransportError, ConnectionError, TimeoutError)) or "TransportError" in names
+
+
 # ---------- Model cagrisi: gecici hatalarda bekle, tekrar dene, gerekirse yedek modele gec ----------
 def generate(client: genai.Client, cfg: dict, **kwargs):
     models = [cfg["model"], *(cfg.get("fallback_models") or [])]
     last_error = None
-    for model in models:
+    for n, model in enumerate(models):
         for i, wait in enumerate([0, *RETRY_WAITS], 1):
             if wait:
-                print(f"  ... {wait} sn bekleniyor, sonra tekrar denenecek ({model}, deneme {i})")
+                print(f"  ... {wait} sn bekleniyor, sonra tekrar denenecek ({model}, deneme {i})", flush=True)
                 time.sleep(wait)
             try:
                 return client.models.generate_content(model=model, **kwargs)
             except genai_errors.ServerError as e:      # 500/503: model yogun ya da gecici sorun
                 last_error = e
-            except genai_errors.ClientError as e:      # 429: dakika basi kota; digerleri gercek hata
+            except genai_errors.ClientError as e:      # 429: kota; digerleri gercek hata
                 if e.code != 429:
+                    if n == 0:
+                        raise
+                    last_error = e                     # yedek model bu istegi kabul etmedi -> siradakine gec
+                    print(f"  ! {model}: kullanilamiyor ({e.code})", flush=True)
+                    break
+                last_error = e
+            except Exception as e:                     # sunucu baglantiyi kesti / zaman asimi
+                if not _is_network_error(e):
                     raise
                 last_error = e
-            print(f"  ! {model}: gecici hata ({last_error.code})")
-        print(f"  ! {model} cevap vermedi; varsa yedek modele geciliyor")
+            print(f"  ! {model}: gecici hata ({getattr(last_error, 'code', type(last_error).__name__)})", flush=True)
+        print(f"  ! {model} cevap vermedi; varsa yedek modele geciliyor", flush=True)
     raise last_error
 
 

@@ -2,13 +2,13 @@ name: Gunluk Instagram paylasimi
 
 on:
   schedule:
-    # Her gun 07:23 UTC = 10:23 Turkiye saati. Saati degistirmek icin bu satiri duzenle.
-    # (GitHub zamanlanmis isleri bazen 5-30 dk gec baslatir.)
-    - cron: "23 7 * * *"
-    # Yedek denemeler (13:23 ve 17:23 TR): sabahki calisma basarisiz olduysa tekrar dener.
-    # O gun zaten paylasildiysa agent hicbir sey yapmadan cikar, cift paylasim olmaz.
-    - cron: "23 10 * * *"
-    - cron: "23 14 * * *"
+    # GitHub zamanlanmis isleri saatlerce gec baslatabiliyor (Aralik 2026'da ~7,5 saat).
+    # Bu yuzden ilk deneme 04:23 TR'de; gecikmeyle paylasim ogleye dogru cikar.
+    # O gun zaten paylasildiysa sonraki denemeler hicbir sey yapmadan cikar.
+    - cron: "23 1 * * *"    # 04:23 TR
+    - cron: "23 5 * * *"    # 08:23 TR
+    - cron: "23 9 * * *"    # 12:23 TR
+    - cron: "23 12 * * *"   # 15:23 TR (son deneme; gecikse de gece yarisini gecmesin)
   workflow_dispatch:   # Actions sekmesinden "Run workflow" ile elle calistirma
     inputs:
       mode:
@@ -64,7 +64,7 @@ jobs:
           git diff --cached --quiet || (git commit -m "Paylasim kaydi: $(date -u +%F)" && git push)
 
       - name: Hata bildirimi (gunun son denemesi de basarisizsa)
-        if: failure() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '23 14 * * *')
+        if: failure() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '23 12 * * *')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
