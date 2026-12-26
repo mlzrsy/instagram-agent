@@ -96,3 +96,26 @@ jobs:
           path: output/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: GECICI test
+        if: always()
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cd src
+          python - <<'P' || true
+          import os, yaml, publish, news, run
+          from pathlib import Path
+          cfg = yaml.safe_load(open("../config.yaml")); publish.configure_cloudinary()
+          t = os.environ["IG_ACCESS_TOKEN"].strip(); i = str(cfg["instagram"]["user_id"])
+          v, c = publish.upload_reel(Path("../output/video/reel.mp4"), Path("../output/video/cover.jpg"))
+          print("STORY HAZIR, YAYINLANMADI", publish.prepare_story(i, t, v), flush=True)
+          cl = run.genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+          r = news.find(cfg, [{"topic": cfg["news"]["queue"][0]["topic"]}], lambda c, **k: run.generate(cl, c, **k))
+          print("SECILEN HABER", r and (r["topic"], r["sites"], len(r["source"])), flush=True)
+          P
+          mkdir -p /tmp/pv && cp ../output/video/reel.mp4 ../output/script.json /tmp/pv/
+          cd /tmp/pv && git init -q -b onizleme && git config user.name a && git config user.email a@users.noreply.github.com
+          git add -A && git commit -qm onizleme && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" onizleme
