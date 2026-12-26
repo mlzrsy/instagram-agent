@@ -3,6 +3,21 @@ paused: false      # true yaparsan agent hiçbir şey yapmaz (acil durdurma)
 dry_run: false     # true iken içerik üretir ama Instagram'a PAYLAŞMAZ
 # Paylaşım saati: .github/workflows/daily.yml içindeki cron satırı (GitHub işleri saatlerce geç başlatabildiği için denemeler 04:23'ten itibaren)
 
+# ---- Format ----
+format: video      # video = seslendirmeli Reels, carousel = eski kaydirmali gonderi
+# Video butun gun uretilemezse son denemede carousel paylasilir (gun bos gecmesin).
+video:
+  language: tr     # tr ya da en (metin, ses ve ekran yazilari birlikte degisir)
+  scene_count: 7
+  min_words: 85
+  max_words: 115   # ~45-55 saniye
+  voice: Leda      # Gemini sesleri: Leda, Aoede, Kore, Sulafat, Puck, Achird ...
+  voice_style: "samimi, enerjik ve net; bir arkadasina ipucu veren icerik ureticisi gibi, akici ve biraz hizli tempoda"
+  tts_models: ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
+  texts:
+    tr: {outro_voice: "Her gün yeni bir growth ipucu için takip et!", outro_line: "Her gün bir ASO ve growth ipucu", follow: "Takip et", following: "Takiptesin ✓"}
+    en: {outro_voice: "Follow for a new growth tip every day!", outro_line: "One ASO and growth tip a day", follow: "Follow", following: "Following ✓"}
+
 # ---- Model ----
 model: gemini-3.8-flash
 # Ana model yogunken (503) sirayla denenecek yedek modeller. Ornek: ["baska-model-adi"]

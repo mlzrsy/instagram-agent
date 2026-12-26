@@ -114,6 +114,25 @@ def publish_carousel(ig_id: str, token: str, image_urls: list[str], caption: str
     return {"media_id": published["id"], "permalink": info.get("permalink")}
 
 
+def upload_reel(video: Path, cover: Path) -> tuple[str, str]:
+    folder = f"instagram-agent/{datetime.now():%Y-%m-%d_%H%M%S}"
+    v = cloudinary.uploader.upload_large(str(video), folder=folder, resource_type="video")["secure_url"]
+    c = cloudinary.uploader.upload(str(cover), folder=folder, format="jpg")["secure_url"]
+    print(f"  ↑ {v}\n  ↑ {c}")
+    return v, c
+
+
+def publish_reel(ig_id: str, token: str, video_url: str, cover_url: str, caption: str) -> dict:
+    res = graph("POST", f"{ig_id}/media", token, {
+        "media_type": "REELS", "video_url": video_url, "cover_url": cover_url, "caption": caption,
+        "share_to_feed": "true", "is_ai_generated": "true"})
+    print(f"  ▣ reel container {res['id']}")
+    wait_until_ready(res["id"], token, timeout_s=600)   # Meta videoyu isliyor; birkac dakika surebilir
+    published = graph("POST", f"{ig_id}/media_publish", token, {"creation_id": res["id"]})
+    info = graph("GET", published["id"], token, {"fields": "permalink"})
+    return {"media_id": published["id"], "permalink": info.get("permalink")}
+
+
 def main() -> None:
     load_dotenv(ROOT / ".env")
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))

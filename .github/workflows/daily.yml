@@ -28,7 +28,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -41,12 +41,19 @@ jobs:
         run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - uses: actions/cache@v4   # altyazi hizalama modeli (her gun yeniden inmesin)
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small
 
       - name: Agent'i calistir
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          LAST_ATTEMPT: ${{ github.event.schedule == '23 12 * * *' }}
           MODE: ${{ github.event.inputs.mode || 'config' }}
         run: |
           case "$MODE" in
