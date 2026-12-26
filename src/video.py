@@ -89,6 +89,8 @@ def check_script(s: dict, cfg: dict) -> list[str]:
 def synthesize(client, cfg: dict, text: str, retry) -> np.ndarray:
     """Butun anlatimi TEK istekte seslendirir (ucretsiz katmanda gunluk istek sayisi sinirli)."""
     v = cfg["video"]
+    from google import genai
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options={"api_version": "v1beta"})  # TTS modelleri v1beta'da
 
     def call(model):
         it = client.interactions.create(

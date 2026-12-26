@@ -62,7 +62,7 @@ def with_retry(models: list[str], call):
                 if code is None and not _is_network_error(e):
                     raise                              # kod hatasi: tekrar denemek ise yaramaz
                 if code and code < 500 and code != 429:
-                    if n == 0:
+                    if n == 0 and code != 404:
                         raise                          # ana modelde gercek hata (gecersiz istek/anahtar)
                     print(f"  ! {model}: kullanilamiyor ({code})", flush=True)
                     break                              # yedek model kabul etmedi -> siradakine gec

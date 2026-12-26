@@ -16,6 +16,10 @@ on:
         type: choice
         default: dry-run
         options: [dry-run, config, live]
+      topic:
+        description: "Konu (bos birakilirsa agent secer)"
+        type: string
+        default: ""
 
 permissions:
   contents: write      # data/history.json'u (hafiza) geri kaydetmek icin
@@ -54,12 +58,16 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
           LAST_ATTEMPT: ${{ github.event.schedule == '23 12 * * *' }}
+          TOPIC: ${{ github.event.inputs.topic }}
+          PYTHONUNBUFFERED: "1"
           MODE: ${{ github.event.inputs.mode || 'config' }}
         run: |
+          ARGS=()
+          [ -n "$TOPIC" ] && ARGS+=(--topic "$TOPIC")
           case "$MODE" in
-            dry-run) python src/run.py --dry-run ;;
-            live)    python src/run.py --live ;;
-            *)       python src/run.py ;;
+            dry-run) python src/run.py --dry-run "${ARGS[@]}" ;;
+            live)    python src/run.py --live "${ARGS[@]}" ;;
+            *)       python src/run.py "${ARGS[@]}" ;;
           esac
 
       - name: Hafizayi kaydet
@@ -71,7 +79,7 @@ jobs:
           git diff --cached --quiet || (git commit -m "Paylasim kaydi: $(date -u +%F)" && git push)
 
       - name: Hata bildirimi (gunun son denemesi de basarisizsa)
-        if: failure() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '23 12 * * *')
+        if: failure() && ((github.event_name == 'workflow_dispatch' && github.event.inputs.mode != 'dry-run') || github.event.schedule == '23 12 * * *')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -87,3 +95,11 @@ jobs:
           path: output/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: GECICI onizleme
+        if: always() && github.ref_name == 'video'
+        run: |
+          cd output && ls -la . video || true
+          mkdir -p /tmp/pv && cp video/reel.mp4 video/cover.jpg video/timeline.json script.json /tmp/pv/ || true
+          cd /tmp/pv && git init -q -b onizleme && git config user.name a && git config user.email a@users.noreply.github.com
+          git add -A && git commit -qm onizleme && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" onizleme

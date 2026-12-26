@@ -13,7 +13,7 @@ video:
   max_words: 115   # ~45-55 saniye
   voice: Leda      # Gemini sesleri: Leda, Aoede, Kore, Sulafat, Puck, Achird ...
   voice_style: "samimi, enerjik ve net; bir arkadasina ipucu veren icerik ureticisi gibi, akici ve biraz hizli tempoda"
-  tts_models: ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
+  tts_models: ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
   texts:
     tr: {outro_voice: "Her gün yeni bir growth ipucu için takip et!", outro_line: "Her gün bir ASO ve growth ipucu", follow: "Takip et", following: "Takiptesin ✓"}
     en: {outro_voice: "Follow for a new growth tip every day!", outro_line: "One ASO and growth tip a day", follow: "Follow", following: "Following ✓"}
