@@ -11,6 +11,13 @@ Her gün GitHub Actions `src/run.py`'yi çalıştırır:
 5. **Paylaş:** Cloudinary'ye yükle → Instagram carousel (`is_ai_generated=true`).
 6. **Hafızaya yaz:** `data/history.json` (aynı gün iki kez paylaşmaz, konu tekrarlamaz).
 
+## Video (Reels) formatı
+`config.yaml` → `format: video`. Adımlar: Gemini senaryo yazar → Gemini TTS tek istekte seslendirir → faster-whisper kelime zamanlarını bulur → `video/` klasöründeki Three.js sahne kiti kare kare çizer → ffmpeg birleştirir → Reels olarak paylaşılır. Görüntü kodla çizildiği için video üretim modeline ücret ödenmez.
+- **Eski formata dönmek:** `format: carousel`
+- **Dil:** `video.language: tr` / `en` · **Ses:** `video.voice`, `video.voice_style`
+- **Senaryo kuralları:** `prompts/video.md` · **Yeni nesne/mekân:** `video/kit.js` + `src/video.py` içindeki listeler
+- Video gün boyu üretilemezse son denemede carousel paylaşılır.
+
 ## Kontrol (kod bilmeden)
 - **Durdurmak:** GitHub → Actions → "Gunluk Instagram paylasimi" → `...` → **Disable workflow** (telefondan da olur). Ya da `config.yaml` → `paused: true`
 - **Paylaşmadan denemek:** Actions → Run workflow → mode: `dry-run` (slaytlar çalışmanın "Artifacts" bölümüne düşer)

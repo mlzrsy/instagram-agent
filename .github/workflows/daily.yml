@@ -16,6 +16,10 @@ on:
         type: choice
         default: dry-run
         options: [dry-run, config, live]
+      topic:
+        description: "Konu (bos birakilirsa agent secer)"
+        type: string
+        default: ""
 
 permissions:
   contents: write      # data/history.json'u (hafiza) geri kaydetmek icin
@@ -28,7 +32,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -41,18 +45,29 @@ jobs:
         run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - uses: actions/cache@v4   # altyazi hizalama modeli (her gun yeniden inmesin)
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small
 
       - name: Agent'i calistir
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          LAST_ATTEMPT: ${{ github.event.schedule == '23 12 * * *' }}
+          TOPIC: ${{ github.event.inputs.topic }}
+          PYTHONUNBUFFERED: "1"
           MODE: ${{ github.event.inputs.mode || 'config' }}
         run: |
+          ARGS=()
+          [ -n "$TOPIC" ] && ARGS+=(--topic "$TOPIC")
           case "$MODE" in
-            dry-run) python src/run.py --dry-run ;;
-            live)    python src/run.py --live ;;
-            *)       python src/run.py ;;
+            dry-run) python src/run.py --dry-run "${ARGS[@]}" ;;
+            live)    python src/run.py --live "${ARGS[@]}" ;;
+            *)       python src/run.py "${ARGS[@]}" ;;
           esac
 
       - name: Hafizayi kaydet
@@ -64,7 +79,7 @@ jobs:
           git diff --cached --quiet || (git commit -m "Paylasim kaydi: $(date -u +%F)" && git push)
 
       - name: Hata bildirimi (gunun son denemesi de basarisizsa)
-        if: failure() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '23 12 * * *')
+        if: failure() && ((github.event_name == 'workflow_dispatch' && github.event.inputs.mode != 'dry-run') || github.event.schedule == '23 12 * * *')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

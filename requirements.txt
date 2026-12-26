@@ -7,3 +7,5 @@ playwright
 certifi
 cloudinary
 httpx
+numpy
+faster-whisper
