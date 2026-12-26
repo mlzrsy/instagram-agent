@@ -266,7 +266,7 @@ def render_video(tl: dict, audio: np.ndarray) -> tuple[Path, Path]:
     (OUT / "parts.txt").write_text("".join(f"file '{p.name}'\n" for p in parts))
     final = OUT / "reel.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(OUT / "parts.txt"), "-i", str(OUT / "mix.wav"),
-                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-15:TP=-1.5,aresample=48000", "-c:a", "aac", "-b:a", "160k",
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-15:TP=-1.5,aresample=48000", "-c:a", "aac", "-b:a", "128k",
                     "-movflags", "+faststart", str(final)], check=True)
     cover = OUT / "cover.jpg"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.4", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(cover)], check=True)
@@ -307,7 +307,7 @@ def produce(script: dict, cfg: dict, client, retry, photo: str | None = None) ->
         times, ratio = align(voice, words, v["language"])
         secs = len(voice) / SR
         print(f"  Ses {secs:.1f} sn, metinle ortusme %{ratio * 100:.0f}", flush=True)
-        if ratio >= .65 and 15 <= secs <= 100:
+        if ratio >= .65 and 15 <= secs <= 58:
             break
     else:
         raise RuntimeError("Seslendirme metinle ortusmuyor; video uretilmedi.")

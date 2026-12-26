@@ -3,6 +3,7 @@
     python src/run.py              # config.yaml'daki dry_run'a uyar
     python src/run.py --dry-run    # her seyi yapar ama PAYLASMAZ
     python src/run.py --live       # dry_run: true olsa bile PAYLASIR
+    python src/run.py --news --dry-run   # haber videosu dener
     python src/run.py --force      # bugun zaten paylasildiysa bile tekrar paylasir
 
 GitHub Actions bunu her gun otomatik calistirir (.github/workflows/daily.yml).
@@ -13,7 +14,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -24,8 +25,9 @@ from google import genai
 from pydantic import BaseModel
 
 from hello_llm import Carousel, build_system_prompt
+import news
 import video
-from publish import (build_caption, configure_cloudinary, prepare_reel, profile_photo, publish_carousel,
+from publish import (build_caption, configure_cloudinary, prepare_reel, prepare_story, profile_photo, publish_carousel,
                      publish_container, upload_images, upload_reel)
 from render import render
 
@@ -141,8 +143,8 @@ def write_carousel(cfg: dict, topic: str, client: genai.Client, feedback: list[s
     return data
 
 
-def write_script(cfg: dict, topic: str, client: genai.Client, feedback: list[str]) -> dict:
-    prompt = f"Konu: {topic}"
+def write_script(cfg: dict, topic: str, client: genai.Client, feedback: list[str], brief: str | None = None) -> dict:
+    prompt = brief or f"Konu: {topic}"
     if feedback:
         prompt += "\n\nOnceki taslak su kontrollerden gecemedi, duzelterek bastan yaz:\n" + "\n".join(f"- {f}" for f in feedback)
     thinking = {"thinking_config": {"thinking_level": cfg["thinking_level"]}} if cfg.get("thinking_level") else {}
@@ -206,6 +208,47 @@ def check_post(c: dict, cfg: dict, body: str) -> list[str]:
 
 
 # ---------- Ana akis ----------
+def choose_slot(cfg: dict, history: list[dict], now: datetime) -> str | None:
+    """Siradaki is: "tip" (gunun ipucu), "news" (haber videosu) ya da None (bugunluk tamam)."""
+    today = [h for h in history if h.get("date") == now.date().isoformat()]
+    if not any(h.get("kind", "tip") == "tip" for h in today):
+        return "tip"
+    if not (cfg.get("news") or {}).get("enabled") or cfg.get("format") != "video" or any(h.get("kind") == "news" for h in today):
+        return None
+    last = max((h["at"] for h in today if h.get("at")), default=None)
+    if last and now - datetime.fromisoformat(last) < timedelta(hours=cfg["news"]["min_gap_hours"]):
+        print("Son paylasimin uzerinden yeterince zaman gecmedi; haber videosu sonraki denemede.")
+        return None
+    return "news"
+
+
+def share_story(cfg: dict, ig_id: str, token: str, video_url: str) -> None:
+    """Paylasilan videoyu story'ye de koyar. Hata olursa gonderi etkilenmez."""
+    if not cfg["video"].get("share_to_story"):
+        return
+    try:
+        publish_container(ig_id, token, prepare_story(ig_id, token, video_url))
+        print("✅ Story paylasildi")
+    except Exception as e:
+        print(f"! Story paylasilamadi (gonderi yayinda): {type(e).__name__}: {str(e)[:300]}")
+
+
+def news_script(cfg: dict, history: list[dict], client) -> dict | None:
+    """Haber videosu. Uygun haber yoksa ya da dogrulanamazsa sessizce atlanir."""
+    gen = lambda c, **k: generate(client, c, **k)
+    item = news.find(cfg, history, gen)
+    if not item:
+        print("Bugun paylasmaya deger, dogrulanabilir haber yok; haber videosu atlandi.")
+        return None
+    print(f"Haber: {item['topic']} | Kaynak: {', '.join(item['sites'])}")
+
+    def check_news(s, c):
+        return check_video(s, c) or news.verify(s, item, c, gen)
+    script = approved(lambda c, t, cl, fb: write_script(c, t, cl, fb, news.brief(item)), check_news, cfg, item["topic"], client)
+    script["caption"] = f"{script['caption']}\n\nKaynak: {', '.join(item['sites'])}"
+    return script
+
+
 def main() -> None:
     load_dotenv(ROOT / ".env")
     cfg = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
@@ -218,16 +261,22 @@ def main() -> None:
 
     history = load_history()
     today = datetime.now(TZ).date().isoformat()
-    if not dry_run and "--force" not in sys.argv and any(h.get("date") == today for h in history):
-        print(f"Bugun ({today}) zaten paylasim yapilmis. Cikiliyor. (Tekrar icin --force)")
-        return
+    slot = "news" if "--news" in sys.argv else "tip"
+    if not dry_run and not {"--force", "--news"} & set(sys.argv):
+        slot = choose_slot(cfg, history, datetime.now(TZ))
+        if not slot:
+            print(f"Bugun ({today}) icin yapilacak paylasim yok. Cikiliyor. (Tekrar icin --force)")
+            return
 
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         sys.exit("HATA: GEMINI_API_KEY yok (.env veya GitHub Secret).")
     client = genai.Client(api_key=api_key)
 
-    topic = sys.argv[sys.argv.index("--topic") + 1] if "--topic" in sys.argv else pick_topic(cfg, history, client)
+    if slot == "news":
+        topic = "(haber araniyor)"
+    else:
+        topic = sys.argv[sys.argv.index("--topic") + 1] if "--topic" in sys.argv else pick_topic(cfg, history, client)
     fmt = cfg.get("format", "carousel")
     print(f"Mod: {'DRY RUN (paylasmaz)' if dry_run else 'CANLI'} | Format: {fmt} | Model: {cfg['model']}\nKonu: {topic}")
 
@@ -241,14 +290,24 @@ def main() -> None:
     reel = None
     if fmt == "video":
         try:
-            content = approved(write_script, check_video, cfg, topic, client)
+            if slot == "news":
+                content = news_script(cfg, history, client)
+                if not content:
+                    return
+                topic, cfg = content["topic"], {**cfg, "brand": {**cfg["brand"], "tag": cfg["news"]["tag"]}}
+            else:
+                content = approved(write_script, check_video, cfg, topic, client)
             (out / "script.json").write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
             reel = video.produce(content, cfg, client, with_retry, profile_photo(ig_id, token) if token else None)
             if not dry_run:
                 print("\nVideo Instagram'a yukleniyor...", flush=True)
                 configure_cloudinary()
-                container = prepare_reel(ig_id, token, *upload_reel(*reel), build_caption(content))
+                video_url, cover_url = upload_reel(*reel)
+                container = prepare_reel(ig_id, token, video_url, cover_url, build_caption(content))
         except Exception as e:
+            if slot == "news" and not dry_run:   # haber ek gonderidir: olmazsa gun bos kalmaz, sonraki deneme yine dener
+                print(f"\n! Haber videosu uretilemedi, atlandi: {type(e).__name__}: {str(e)[:300]}")
+                return
             # Son denemeye kadar videoda israr et; son denemede gun bos gecmesin diye carousel paylas
             if dry_run or os.getenv("LAST_ATTEMPT") != "true":
                 raise
@@ -278,9 +337,11 @@ def main() -> None:
         result = publish_carousel(ig_id, token, upload_images(slides), caption)
     print(f"\n✅ Paylasildi: {result['permalink']}")
 
-    history.append({"date": today, "topic": topic, **result,
+    history.append({"date": today, "at": datetime.now(TZ).isoformat(timespec="seconds"), "kind": slot, "topic": topic, **result,
                     "format": fmt, "model": cfg["model"], "seconds": round(time.time() - started)})
-    save_history(history)
+    save_history(history)      # once hafiza: story hata verse bile ayni gonderi tekrarlanmaz
+    if reel:
+        share_story(cfg, ig_id, token, video_url)
 
 
 if __name__ == "__main__":

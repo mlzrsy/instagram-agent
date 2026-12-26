@@ -9,3 +9,4 @@ cloudinary
 httpx
 numpy
 faster-whisper
+defusedxml
