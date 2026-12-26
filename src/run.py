@@ -38,6 +38,7 @@ MAX_ATTEMPTS = 2
 HASHTAG_RE = re.compile(r"^#[a-z0-9_]+$", re.IGNORECASE)
 # Gemini "yogunluk" (503) gibi gecici hatalarda bekleme sureleri (saniye)
 RETRY_WAITS = [30, 90, 180, 300]
+RESTING: set[str] = set()   # bu calismada cevap vermeyen modeller: sonraki cagrilarda en sona birakilir
 
 
 def _is_network_error(e: Exception) -> bool:
@@ -50,8 +51,9 @@ def _is_network_error(e: Exception) -> bool:
 def with_retry(models: list[str], call):
     """call(model) dener; gecici hatada bekler, model cevap vermezse siradaki modele gecer."""
     last_error = None
-    for n, model in enumerate(models):
-        for i, wait in enumerate([0, *RETRY_WAITS], 1):
+    main_model = models[0]
+    for model in sorted(models, key=lambda m: m in RESTING):
+        for i, wait in enumerate([0] if model in RESTING else [0, *RETRY_WAITS], 1):
             if wait:
                 print(f"  ... {wait} sn bekleniyor, sonra tekrar denenecek ({model}, deneme {i})", flush=True)
                 time.sleep(wait)
@@ -64,11 +66,15 @@ def with_retry(models: list[str], call):
                 if code is None and not _is_network_error(e):
                     raise                              # kod hatasi: tekrar denemek ise yaramaz
                 if code and code < 500 and code != 429:
-                    if n == 0 and code != 404:
+                    if model == main_model and code != 404:
                         raise                          # ana modelde gercek hata (gecersiz istek/anahtar)
                     print(f"  ! {model}: kullanilamiyor ({code})", flush=True)
                     break                              # yedek model kabul etmedi -> siradakine gec
             print(f"  ! {model}: gecici hata ({code or type(last_error).__name__}) {str(last_error)[:160]}", flush=True)
+            if code == 429 and "PerDay" in str(last_error):
+                print(f"  ! {model}: gunluk kota doldu", flush=True)
+                break
+        RESTING.add(model)
         print(f"  ! {model} cevap vermedi; varsa yedek modele geciliyor", flush=True)
     raise last_error
 
