@@ -122,13 +122,18 @@ def upload_reel(video: Path, cover: Path) -> tuple[str, str]:
     return v, c
 
 
-def publish_reel(ig_id: str, token: str, video_url: str, cover_url: str, caption: str) -> dict:
+def prepare_reel(ig_id: str, token: str, video_url: str, cover_url: str, caption: str) -> str:
+    """Reel'i Instagram'a isletir ama YAYINLAMAZ (container 24 saat sonra kendiliginden silinir)."""
     res = graph("POST", f"{ig_id}/media", token, {
         "media_type": "REELS", "video_url": video_url, "cover_url": cover_url, "caption": caption,
         "share_to_feed": "true", "is_ai_generated": "true"})
     print(f"  ▣ reel container {res['id']}")
     wait_until_ready(res["id"], token, timeout_s=600)   # Meta videoyu isliyor; birkac dakika surebilir
-    published = graph("POST", f"{ig_id}/media_publish", token, {"creation_id": res["id"]})
+    return res["id"]
+
+
+def publish_container(ig_id: str, token: str, container_id: str) -> dict:
+    published = graph("POST", f"{ig_id}/media_publish", token, {"creation_id": container_id})
     info = graph("GET", published["id"], token, {"fields": "permalink"})
     return {"media_id": published["id"], "permalink": info.get("permalink")}
 

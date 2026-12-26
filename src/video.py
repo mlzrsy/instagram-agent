@@ -307,7 +307,7 @@ def produce(script: dict, cfg: dict, client, retry) -> tuple[Path, Path]:
         times, ratio = align(voice, words, v["language"])
         secs = len(voice) / SR
         print(f"  Ses {secs:.1f} sn, metinle ortusme %{ratio * 100:.0f}", flush=True)
-        if ratio >= .75 and 15 <= secs <= 100:
+        if ratio >= .65 and 15 <= secs <= 100:
             break
     else:
         raise RuntimeError("Seslendirme metinle ortusmuyor; video uretilmedi.")

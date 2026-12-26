@@ -25,8 +25,8 @@ from pydantic import BaseModel
 
 from hello_llm import Carousel, build_system_prompt
 import video
-from publish import (build_caption, configure_cloudinary, publish_carousel, publish_reel,
-                     upload_images, upload_reel)
+from publish import (build_caption, configure_cloudinary, prepare_reel, publish_carousel,
+                     publish_container, upload_images, upload_reel)
 from render import render
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -231,6 +231,11 @@ def main() -> None:
     fmt = cfg.get("format", "carousel")
     print(f"Mod: {'DRY RUN (paylasmaz)' if dry_run else 'CANLI'} | Format: {fmt} | Model: {cfg['model']}\nKonu: {topic}")
 
+    token = (os.getenv("IG_ACCESS_TOKEN") or "").strip()
+    if not token and not dry_run:
+        sys.exit("HATA: IG_ACCESS_TOKEN yok (.env veya GitHub Secret).")
+    ig_id = str(cfg["instagram"]["user_id"])
+
     out = ROOT / "output"
     out.mkdir(exist_ok=True)
     reel = None
@@ -239,12 +244,16 @@ def main() -> None:
             content = approved(write_script, check_video, cfg, topic, client)
             (out / "script.json").write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
             reel = video.produce(content, cfg, client, with_retry)
+            if not dry_run:
+                print("\nVideo Instagram'a yukleniyor...", flush=True)
+                configure_cloudinary()
+                container = prepare_reel(ig_id, token, *upload_reel(*reel), build_caption(content))
         except Exception as e:
             # Son denemeye kadar videoda israr et; son denemede gun bos gecmesin diye carousel paylas
             if dry_run or os.getenv("LAST_ATTEMPT") != "true":
                 raise
             print(f"\n! Video uretilemedi ({type(e).__name__}: {e}); bugun carousel paylasiliyor.", flush=True)
-            fmt = "carousel"
+            fmt, reel = "carousel", None
     if reel is None:
         content = approved(write_carousel, check, cfg, topic, client)
         (out / "carousel.json").write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -262,13 +271,9 @@ def main() -> None:
         return
 
     configure_cloudinary()
-    token = (os.getenv("IG_ACCESS_TOKEN") or "").strip()
-    if not token:
-        sys.exit("HATA: IG_ACCESS_TOKEN yok (.env veya GitHub Secret).")
-    ig_id = str(cfg["instagram"]["user_id"])
     print("\nYukleniyor ve Instagram'a paylasiliyor...", flush=True)
     if reel:
-        result = publish_reel(ig_id, token, *upload_reel(*reel), caption)
+        result = publish_container(ig_id, token, container)
     else:
         result = publish_carousel(ig_id, token, upload_images(slides), caption)
     print(f"\n✅ Paylasildi: {result['permalink']}")
