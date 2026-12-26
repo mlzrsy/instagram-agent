@@ -144,6 +144,14 @@ def prepare_reel(ig_id: str, token: str, video_url: str, cover_url: str, caption
     return res["id"]
 
 
+def prepare_story(ig_id: str, token: str, video_url: str) -> str:
+    """Videoyu story olarak isletir ama YAYINLAMAZ. (Story en fazla 60 sn olabilir.)"""
+    res = graph("POST", f"{ig_id}/media", token, {"media_type": "STORIES", "video_url": video_url, "is_ai_generated": "true"})
+    print(f"  ▣ story container {res['id']}")
+    wait_until_ready(res["id"], token, timeout_s=600)
+    return res["id"]
+
+
 def publish_container(ig_id: str, token: str, container_id: str) -> dict:
     published = graph("POST", f"{ig_id}/media_publish", token, {"creation_id": container_id})
     info = graph("GET", published["id"], token, {"fields": "permalink"})

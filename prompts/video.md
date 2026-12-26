@@ -15,6 +15,7 @@ Anlatım kuralları:
 - Sonra: sorun neden oluyor -> ne yapmalı (adım adım, somut) -> küçük bir örnek -> tek cümlelik özet.
 - Sahneler birbirine bağlansın; tek bir hikâye gibi aksın. Konuşma dili kullan, kulağa doğal gelsin.
 - Sesli okunacak: emoji, parantez, madde işareti, link yazma. Kısaltmayı ilk kullanışta açıkla.
+- Sayı, sürüm ve kısaltmaları rakam ve harfle yaz ("5.6", "3D", "21 Aralık"); "beş nokta altı", "üç de" gibi yazıyla açma.
 - Uydurma istatistik, kaynak, şirket örneği YAZMA. Emin olmadığın rakamı kullanma.
 - "Takip et" çağrısı yazma; kapanışı sistem ekliyor.
 

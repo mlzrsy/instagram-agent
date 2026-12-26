@@ -4,7 +4,7 @@ on:
   schedule:
     # GitHub zamanlanmis isleri saatlerce gec baslatabiliyor (Aralik 2026'da ~7,5 saat).
     # Bu yuzden ilk deneme 04:23 TR'de; gecikmeyle paylasim ogleye dogru cikar.
-    # O gun zaten paylasildiysa sonraki denemeler hicbir sey yapmadan cikar.
+    # Ilk basarili calisma gunun ipucunu, sonraki calisma (varsa) haber videosunu paylasir.
     - cron: "23 1 * * *"    # 04:23 TR
     - cron: "23 5 * * *"    # 08:23 TR
     - cron: "23 9 * * *"    # 12:23 TR
@@ -15,7 +15,7 @@ on:
         description: "Calistirma modu"
         type: choice
         default: dry-run
-        options: [dry-run, config, live]
+        options: [dry-run, dry-run-haber, config, live]
       topic:
         description: "Konu (bos birakilirsa agent secer)"
         type: string
@@ -66,6 +66,7 @@ jobs:
           [ -n "$TOPIC" ] && ARGS+=(--topic "$TOPIC")
           case "$MODE" in
             dry-run) python src/run.py --dry-run "${ARGS[@]}" ;;
+            dry-run-haber) python src/run.py --dry-run --news ;;
             live)    python src/run.py --live "${ARGS[@]}" ;;
             *)       python src/run.py "${ARGS[@]}" ;;
           esac
@@ -79,7 +80,7 @@ jobs:
           git diff --cached --quiet || (git commit -m "Paylasim kaydi: $(date -u +%F)" && git push)
 
       - name: Hata bildirimi (gunun son denemesi de basarisizsa)
-        if: failure() && ((github.event_name == 'workflow_dispatch' && github.event.inputs.mode != 'dry-run') || github.event.schedule == '23 12 * * *')
+        if: failure() && ((github.event_name == 'workflow_dispatch' && !startsWith(github.event.inputs.mode, 'dry-run')) || github.event.schedule == '23 12 * * *')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

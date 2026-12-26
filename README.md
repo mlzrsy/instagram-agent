@@ -18,6 +18,11 @@ Her gün GitHub Actions `src/run.py`'yi çalıştırır:
 - **Senaryo kuralları:** `prompts/video.md` · **Yeni nesne/mekân:** `video/kit.js` + `src/video.py` içindeki listeler
 - Video gün boyu üretilemezse son denemede carousel paylaşılır.
 
+## Haber videoları ve story
+Günün ipucuna ek olarak, önemli bir teknoloji haberi varsa günde 1 haber videosu paylaşılır (`config.yaml` → `news`). Haber resmi bir kaynaktan ya da en az iki siteden gelmeli; metin kaynakla karşılaştırılır, uyuşmazsa **paylaşılmaz**.
+- **Elle haber eklemek:** `news.queue` · **Kapatmak:** `news.enabled: false`
+- **Story:** her video story'ye de konur · kapatmak için `video.share_to_story: false`
+
 ## Kontrol (kod bilmeden)
 - **Durdurmak:** GitHub → Actions → "Gunluk Instagram paylasimi" → `...` → **Disable workflow** (telefondan da olur). Ya da `config.yaml` → `paused: true`
 - **Paylaşmadan denemek:** Actions → Run workflow → mode: `dry-run` (slaytlar çalışmanın "Artifacts" bölümüne düşer)
