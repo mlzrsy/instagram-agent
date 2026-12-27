@@ -95,5 +95,16 @@
     "format": "video",
     "model": "gemini-3.8-flash",
     "seconds": 1931
+  },
+  {
+    "date": "2026-12-27",
+    "at": "2026-12-27T19:29:25+03:00",
+    "kind": "news",
+    "topic": "Claude Opus 5.6 çıktı, kullanım limitleri 3 Ocak'a kadar artırıldı",
+    "media_id": "18113976035635864",
+    "permalink": "https://www.instagram.com/reel/DhdW5kTqjYJ/",
+    "format": "video",
+    "model": "gemini-3.8-flash",
+    "seconds": 490
   }
 ]
