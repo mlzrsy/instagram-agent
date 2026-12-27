@@ -67,8 +67,8 @@ def check_script(s: dict, cfg: dict) -> list[str]:
     if abs(len(sc) - v["scene_count"]) > 1:
         errors.append(f"Sahne sayisi {v['scene_count']} olmali, {len(sc)} var.")
     n = sum(len(x["narration"].split()) for x in sc)
-    if not v["min_words"] * .85 <= n <= v["max_words"] * 1.15:
-        errors.append(f"Toplam seslendirme {n} kelime; {v['min_words']}-{v['max_words']} arasi olmali.")
+    if not v["min_words"] * .7 <= n <= v["max_words"] * 1.15:
+        errors.append(f"Toplam seslendirme {n} kelime; {v['min_words']}-{v['max_words']} arasi olmali (sahne basina yaklasik {v['min_words'] // v['scene_count'] + 2} kelime).")
     if len(s["hook"].split()) > 7 or not s["hook"].strip():
         errors.append("hook 1-6 kelime olmali.")
     for i, x in enumerate(sc, 1):

@@ -34,7 +34,7 @@ from render import render
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY = ROOT / "data" / "history.json"
 TZ = ZoneInfo("Europe/Istanbul")
-MAX_ATTEMPTS = 2
+MAX_ATTEMPTS = 3
 HASHTAG_RE = re.compile(r"^#[a-z0-9_]+$", re.IGNORECASE)
 # Gemini "yogunluk" (503) gibi gecici hatalarda bekleme sureleri (saniye)
 RETRY_WAITS = [30, 90, 180, 300]
@@ -71,6 +71,9 @@ def with_retry(models: list[str], call):
                     print(f"  ! {model}: kullanilamiyor ({code})", flush=True)
                     break                              # yedek model kabul etmedi -> siradakine gec
             print(f"  ! {model}: gecici hata ({code or type(last_error).__name__}) {str(last_error)[:160]}", flush=True)
+            if code == 429:
+                found = re.findall(r"""quota(?:Id|Value)['"]: ['"]([\w-]+)""", str(last_error))
+                print("    kota: " + (", ".join(dict.fromkeys(found)) or str(last_error)[160:600]), flush=True)
             if code == 429 and "PerDay" in str(last_error):
                 print(f"  ! {model}: gunluk kota doldu", flush=True)
                 break
