@@ -84,26 +84,59 @@ const OBJECTS = {
 function chart(v, c, dir) { const g = grp(box(1.7, .1, .6, C.dark, 0, .05, 0)), b = v.map((h, i) => { const o = box(.24, 1, .34, i === 4 ? c : (dir > 0 ? '#a9d8bf' : '#f0b3ac'), -.62 + i * .31, 0, 0, .04); g.add(o); return [o, h]; }); return upd(g, t => b.forEach(([o, h], i) => { const k = Math.max(.001, back((t - .15 - i * .16) / .45) * h); o.scale.y = k; o.position.y = .1 + k / 2; })); }
 
 // ---------- Karakterler ----------
-function person(kind) {
-  const d = kind === 'dev' ? {hair: '#f0c14b', top: '#2d2f3d', leg: '#4a5a8a', shoe: C.white, trim: C.gold} : {hair: '#4a2c20', top: C.teal, leg: '#3a3a46', shoe: C.red, trim: C.white};
-  const head = grp(sph(.34, C.skin, 0, 0, 0)); head.children[0].scale.set(1, 1.03, .95);
-  const eyes = [-.12, .12].map(x => { const e = sph(.04, C.ink, x, .02, .315); e.scale.y = 1.3; head.add(e); return e; });
+// "dev" karakteri: hesap sahibinin cizim avatarinin oyuncak hali (uzun sari sac, siyah blazer)
+function smoothShape(draw, d, m, bevel = .04) { const s = new THREE.Shape(); draw(s); return mesh(new THREE.ExtrudeGeometry(s, {depth: d, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 20}), m); }
+function devLook() {
+  const skin = M('#f8c8a3', {roughness: .65}), hair = M('#e8b04a', {roughness: .5}), hair2 = M('#cf9434', {roughness: .55}), blazer = M('#30313a', {roughness: .8}), lapel = M('#4a4b57', {roughness: .75}), black = M('#101014', {roughness: .9});
+  const e3 = (r, m, x, y, z, sx, sy, sz) => { const o = sph(r, m, x, y, z); o.scale.set(sx, sy, sz); return o; };
+  // yuz: tek parca, ceneye dogru daralan oval
+  const fg = new THREE.SphereGeometry(.31, 40, 32), P = fg.attributes.position;
+  for (let i = 0; i < P.count; i++) { const y = P.getY(i), k = y < 0 ? 1 - .27 * Math.pow(-y / .31, 1.6) : 1; P.setXYZ(i, P.getX(i) * .95 * k, y * (y < 0 ? 1.2 : 1.1), P.getZ(i) * .92 * (y < 0 ? 1 - .1 * (-y / .31) : 1)); }
+  fg.computeVertexNormals(); const head = grp(mesh(fg, skin));
+  // sac
+  const top = mesh(new THREE.SphereGeometry(.36, 32, 22, 0, Math.PI * 2, 0, Math.PI * .52), hair, 0, .035, -.05); top.scale.set(1, 1.12, 1); top.rotation.x = -.5; head.add(top, box(.64, 1.1, .2, hair2, 0, -.36, -.2, .1));
+  [-1, 1].forEach(s => {
+    head.add(rot(e3(.17, hair, s * .16, .25, .16, 1.2, .5, .62), .5, s * .35, s * -.62));
+    const lock = smoothShape(h => { h.moveTo(.2, .2); h.bezierCurveTo(.3, .16, .335, 0, .345, -.2); h.bezierCurveTo(.36, -.45, .37, -.62, .33, -.8); h.bezierCurveTo(.3, -.87, .2, -.88, .15, -.8); h.bezierCurveTo(.2, -.62, .26, -.42, .262, -.2); h.bezierCurveTo(.262, 0, .24, .1, .2, .2); }, .07, hair);
+    lock.scale.x = s; if (s < 0) lock.material = M('#e8b04a', {roughness: .5, side: THREE.DoubleSide}); lock.position.set(0, 0, .085); lock.rotation.x = -.09; head.add(lock);
+    const l2 = smoothShape(h => { h.moveTo(.285, -.1); h.quadraticCurveTo(.31, -.45, .25, -.8); h.lineTo(.235, -.8); h.quadraticCurveTo(.295, -.45, .285, -.1); }, .01, hair2, .006); l2.scale.x = s; l2.position.set(0, 0, .193); l2.rotation.x = -.09; l2.material = M('#cf9434', {roughness: .55, side: THREE.DoubleSide}); head.add(l2);
+  });
+  const eyes = [-.112, .112].map(x => { const w = e3(.055, M('#ffffff', {roughness: .3}), 0, 0, 0, 1.15, .78, .45), i = e3(.036, M('#23262e', {roughness: .2}), 0, 0, .018, 1, 1.05, .5), h = sph(.01, glow('#ffffff', .6), .012, .014, .037), l = rot(tor(.06, .009, '#3a2416', 0, -.006, .012, Math.PI * .8), -.15, 0, Math.PI * .1); l.scale.y = .85; const g = grp(w, i, h, l); g.position.set(x, .035, .262); g.rotation.y = x * 1.8; head.add(g); return g; });
+  [-1, 1].forEach(s => head.add(rot(cap(.013, .08, '#9a5a2a', s * .118, .135, .262), 0, s * .35, Math.PI / 2 - s * .1)));
+  head.add(e3(.032, M('#f0b48e', {roughness: .7}), 0, -.05, .282, .8, 1, .8));
+  const smile = rot(tor(.075, .013, '#dc6a60', 0, -.13, .262, Math.PI), 0, 0, Math.PI); head.add(smile);
+  // govde: belden daralan blazer, V yaka, siyah ust
+  const prof = [[0, .46], [.2, .46], [.235, .5], [.225, .62], [.195, .78], [.225, .95], [.25, 1.05], [.225, 1.14], [.12, 1.2], [0, 1.21]].map(p => new THREE.Vector2(...p));
+  const bodyM = mesh(new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(40), 40), blazer); bodyM.scale.set(1.08, 1, .82);
+  const torso = grp(bodyM, cyl(.08, .1, .24, skin, 0, 1.24, 0)), chest = grp();
+  chest.add(smoothShape(h => { h.moveTo(0, -.3); h.lineTo(.105, .1); h.lineTo(-.105, .1); }, .015, black, .01), (() => { const o = smoothShape(h => { h.moveTo(-.1, .1); h.quadraticCurveTo(0, -.03, .1, .1); h.lineTo(.07, .15); h.lineTo(-.07, .15); }, .015, skin, .008); o.position.z = .012; return o; })());
+  [-1, 1].forEach(s => { const o = smoothShape(h => { h.moveTo(0, -.32); h.lineTo(.185, -.02); h.lineTo(.135, .01); h.lineTo(.165, .05); h.lineTo(.11, .15); h.lineTo(.075, .12); }, .015, M('#4a4b57', {roughness: .75, side: THREE.DoubleSide}), .008); o.scale.x = s; o.position.z = .024; chest.add(o); });
+  chest.position.set(0, 1.03, .178); chest.rotation.x = -.13; torso.add(chest, rot(cyl(.017, .017, .02, C.gold, 0, .665, .178), Math.PI / 2));
+  [-1, 1].forEach(s => torso.add(sph(.105, blazer, s * .245, 1.09, 0)));
+  return {head, eyes, smile, torso, top: blazer, skin, leg: '#26272e', shoe: '#f4f1ea', headY: 1.61, smileY: -.13, smileK: .6};
+}
+function userLook() {
+  const top = C.teal, head = grp(sph(.34, C.skin, 0, 0, 0)); head.children[0].scale.set(1, 1.03, .95);
+  const eyes = [-.12, .12].map(x => { const e = sph(.04, C.ink, 0, 0, 0), g = grp(e); e.scale.y = 1.3; g.position.set(x, .02, .315); head.add(g); return g; });
   head.add(sph(.045, '#eba884', 0, -.05, .335)); [-.19, .19].forEach(x => { const o = sph(.055, '#f29a86', x, -.1, .265); o.scale.z = .4; head.add(o); });
   const smile = rot(tor(.08, .016, '#a3473a', 0, -.12, .305, Math.PI), 0, 0, Math.PI); head.add(smile);
-  const hm = M(d.hair, {roughness: .7}); const top = mesh(new THREE.SphereGeometry(.375, 28, 20, 0, Math.PI * 2, 0, Math.PI * .5), hm, 0, .05, -.035); top.rotation.x = -.32; head.add(top);
-  if (kind === 'dev') { const b = cap(.27, .35, hm, 0, -.16, -.17); b.scale.set(1.2, 1, .6); head.add(b); [-.31, .31].forEach(x => head.add(cap(.085, .36, hm, x, -.13, .04))); } else head.add(rot(cap(.1, .22, hm, .05, .3, .2), 0, 0, 1.3));
-  const arm = s => { const a = grp(cap(.085, .32, d.top, 0, -.2, 0), sph(.095, C.skin, 0, -.45, 0)); a.position.set(s * .31, 1.13, 0); return a; };
-  const aL = arm(-1), aR = arm(1), torso = grp(cap(.25, .32, d.top, 0, .88, 0), box(.09, .5, .06, d.trim, 0, .9, .235, .03)); head.position.y = 1.56;
+  const hm = M('#4a2c20', {roughness: .7}), cap0 = mesh(new THREE.SphereGeometry(.375, 28, 20, 0, Math.PI * 2, 0, Math.PI * .5), hm, 0, .05, -.035); cap0.rotation.x = -.32; head.add(cap0, rot(cap(.1, .22, hm, .05, .3, .2), 0, 0, 1.3));
+  return {head, eyes, smile, torso: grp(cap(.25, .32, top, 0, .88, 0), box(.09, .5, .06, C.white, 0, .9, .235, .03)), top, skin: C.skin, leg: '#3a3a46', shoe: C.red, headY: 1.56, smileY: -.12};
+}
+function person(kind) {
+  const d = kind === 'dev' ? devLook() : userLook(), {head, eyes, smile, torso} = d; head.position.y = d.headY;
+  const arm = s => { const a = grp(cap(.085, .32, d.top, 0, -.2, 0), sph(.09, d.skin, 0, -.45, 0)); a.position.set(s * .31, 1.13, 0); return a; };
+  const aL = arm(-1), aR = arm(1);
   const body = grp(torso, head, aL, aR), legs = [-.13, .13].map(x => grp(cap(.095, .34, d.leg, x, .36, 0), box(.19, .13, .32, d.shoe, x, .07, .05, .06)));
   const g = grp(body, ...legs);
   g.userData.update = (t, pose, talk) => {
     body.position.y = Math.sin(t * 2.4) * .018; body.scale.y = 1 + Math.sin(t * 2.4) * .008; g.position.y = 0;
-    const bl = (t % 3.1) < .12 ? .12 : 1.3; eyes.forEach(e => e.scale.y = bl); head.rotation.set(0, .25 + Math.sin(t * .9) * .08, Math.sin(t * 1.3) * .04); smile.rotation.z = Math.PI; smile.position.y = -.12;
+    const bl = (t % 3.1) < .12 ? .12 : 1; eyes.forEach(e => e.scale.y = bl); head.rotation.set(0, .25 + Math.sin(t * .9) * .08, Math.sin(t * 1.3) * .04); smile.rotation.z = Math.PI; smile.position.y = d.smileY;
     let l = [0, 0, -.18], r = [0, 0, .18];
     if (pose === 'point') r = [-.5, 0, 1.55 + Math.sin(t * 3) * .06]; else if (pose === 'cheer') { const w = Math.sin(t * 9) * .14; l = [0, 0, -2.6 + w]; r = [0, 0, 2.6 + w]; g.position.y = Math.abs(Math.sin(t * 5)) * .13; }
-    else if (pose === 'think') { r = [-2.2, 0, -.35]; head.rotation.z = -.14 + Math.sin(t) * .03; head.rotation.x = -.1; } else if (pose === 'sad') { head.rotation.x = .28; smile.rotation.z = 0; smile.position.y = -.19; l[2] = -.06; r[2] = .06; }
+    else if (pose === 'think') { r = [-2.2, 0, -.35]; head.rotation.z = -.14 + Math.sin(t) * .03; head.rotation.x = -.1; } else if (pose === 'sad') { head.rotation.x = .28; smile.rotation.z = 0; smile.position.y = d.smileY - .06; l[2] = -.06; r[2] = .06; }
     else if (pose === 'wave') r = [0, 0, 2.5 + Math.sin(t * 8) * .3]; else if (pose === 'explain') { l = [-.7 + Math.sin(t * 3) * .2, 0, -.35]; r = [-.8 + Math.sin(t * 3 + 1.4) * .25, 0, .45]; }
-    aL.rotation.set(...l); aR.rotation.set(...r); if (talk) smile.scale.y = .6 + Math.abs(Math.sin(t * 11)) * 1.1; else smile.scale.y = 1;
+    aL.rotation.set(...l); aR.rotation.set(...r); smile.scale.y = (d.smileK || 1) * (talk ? .6 + Math.abs(Math.sin(t * 11)) * 1.1 : 1);
   };
   return g;
 }

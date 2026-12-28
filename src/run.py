@@ -25,9 +25,10 @@ from google import genai
 from pydantic import BaseModel
 
 from hello_llm import Carousel, build_system_prompt
+import analysis
 import news
 import video
-from publish import (build_caption, configure_cloudinary, prepare_reel, prepare_story, profile_photo, publish_carousel,
+from publish import (build_caption, configure_cloudinary, graph, prepare_reel, prepare_story, profile_photo, publish_carousel,
                      publish_container, upload_images, upload_reel)
 from render import render
 
@@ -110,6 +111,8 @@ def pick_topic(cfg: dict, history: list[dict], client: genai.Client) -> str:
     # Konu havuzu bitti -> model gecmise bakip yeni bir konu onerir
     print("Konu havuzu bitti, model yeni konu oneriyor...")
     past = "\n".join(f"- {h['topic']}" for h in history[-200:])
+    if (cfg.get("analysis") or {}).get("enabled"):
+        past += analysis.topic_hint(history, cfg)
     for _ in range(3):  # model eski bir konuyu onerirse tekrar sor
         topic = _suggest_topic(cfg, past, client)
         if topic.strip().lower() not in used:
@@ -123,8 +126,8 @@ def _suggest_topic(cfg: dict, past: str, client: genai.Client) -> str:
         client, cfg,
         contents=(f"Alan: {cfg['niche']}\nHedef kitle: {cfg['audience']}\n"
                   f"Daha once islenen konular:\n{past}\n\n"
-                  "Bunlardan FARKLI, tek bir Instagram carousel'ine sigacak, somut ve "
-                  "uygulanabilir yeni bir konu oner. Turkce, en fazla 10 kelime."),
+                  "Daha once islenenlerden FARKLI, tek bir kisa Instagram videosuna sigacak, somut ve "
+                  "uygulanabilir yeni bir konu öner. Doğru Türkçe karakterlerle, en fazla 10 kelime."),
         config={"temperature": 0.9, "response_mime_type": "application/json",
                 "response_schema": NewTopic},
     )
@@ -272,6 +275,10 @@ def main() -> None:
 
     history = load_history()
     today = datetime.now(TZ).date().isoformat()
+    if not dry_run and (cfg.get("analysis") or {}).get("enabled"):
+        tok = (os.getenv("IG_ACCESS_TOKEN") or "").strip()
+        if tok and analysis.measure(history, cfg, datetime.now(TZ), lambda i: graph("GET", i, tok, {"fields": analysis.FIELDS})):
+            save_history(history)
     slot = "news" if "--news" in sys.argv else "tip"
     if not dry_run and not {"--force", "--news"} & set(sys.argv):
         slot = choose_slot(cfg, history, datetime.now(TZ))

@@ -19,6 +19,13 @@ video:
     tr: {outro_voice: "Her gün yeni bir growth ipucu için takip et!", outro_line: "Her gün bir ASO ve growth ipucu", follow: "Takip et", following: "Takiptesin ✓"}
     en: {outro_voice: "Follow for a new growth tip every day!", outro_line: "One ASO and growth tip a day", follow: "Follow", following: "Following ✓"}
 
+# ---- Video analizi ----
+# Yayindan ~1 gun sonra izlenme, begeni, yorum ve paylasim kaydedilir; yeni konular ilgi gorenlere yakin secilir. Format degismez.
+analysis:
+  enabled: true
+  measure_after_hours: 20
+  weights: {views: 1, likes: 5, comments: 10, shares: 15}
+
 # ---- Haber videolari ----
 # Gunun ipucu videosuna EK olarak, onemli bir teknoloji haberi varsa gunde 1 haber videosu.
 news:
