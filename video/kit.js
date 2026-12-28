@@ -84,10 +84,10 @@ const OBJECTS = {
 function chart(v, c, dir) { const g = grp(box(1.7, .1, .6, C.dark, 0, .05, 0)), b = v.map((h, i) => { const o = box(.24, 1, .34, i === 4 ? c : (dir > 0 ? '#a9d8bf' : '#f0b3ac'), -.62 + i * .31, 0, 0, .04); g.add(o); return [o, h]; }); return upd(g, t => b.forEach(([o, h], i) => { const k = Math.max(.001, back((t - .15 - i * .16) / .45) * h); o.scale.y = k; o.position.y = .1 + k / 2; })); }
 
 // ---------- Karakterler ----------
-// "dev" karakteri: hesap sahibinin cizim avatarinin oyuncak hali (uzun sari sac, siyah blazer)
+// "dev" karakteri: hesap sahibinin cizim avatarinin oyuncak hali (uzun sari sac, krem sweatshirt, kot pantolon)
 function smoothShape(draw, d, m, bevel = .04) { const s = new THREE.Shape(); draw(s); return mesh(new THREE.ExtrudeGeometry(s, {depth: d, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 20}), m); }
 function devLook() {
-  const skin = M('#f8c8a3', {roughness: .65}), hair = M('#e8b04a', {roughness: .5}), hair2 = M('#cf9434', {roughness: .55}), blazer = M('#30313a', {roughness: .8}), lapel = M('#4a4b57', {roughness: .75}), black = M('#101014', {roughness: .9});
+  const skin = M('#f8c8a3', {roughness: .65}), hair = M('#e8b04a', {roughness: .5}), hair2 = M('#cf9434', {roughness: .55}), knit = M('#f1e6d3', {roughness: .9}), rib = M('#dccbb0', {roughness: .9}), jean = '#4b6f9e';
   const e3 = (r, m, x, y, z, sx, sy, sz) => { const o = sph(r, m, x, y, z); o.scale.set(sx, sy, sz); return o; };
   // yuz: tek parca, ceneye dogru daralan oval
   const fg = new THREE.SphereGeometry(.31, 40, 32), P = fg.attributes.position;
@@ -105,15 +105,14 @@ function devLook() {
   [-1, 1].forEach(s => head.add(rot(cap(.013, .08, '#9a5a2a', s * .118, .135, .262), 0, s * .35, Math.PI / 2 - s * .1)));
   head.add(e3(.032, M('#f0b48e', {roughness: .7}), 0, -.05, .282, .8, 1, .8));
   const smile = rot(tor(.075, .013, '#dc6a60', 0, -.13, .262, Math.PI), 0, 0, Math.PI); head.add(smile);
-  // govde: belden daralan blazer, V yaka, siyah ust
-  const prof = [[0, .46], [.2, .46], [.235, .5], [.225, .62], [.195, .78], [.225, .95], [.25, 1.05], [.225, 1.14], [.12, 1.2], [0, 1.21]].map(p => new THREE.Vector2(...p));
-  const bodyM = mesh(new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(40), 40), blazer); bodyM.scale.set(1.08, 1, .82);
-  const torso = grp(bodyM, cyl(.08, .1, .24, skin, 0, 1.24, 0)), chest = grp();
-  chest.add(smoothShape(h => { h.moveTo(0, -.3); h.lineTo(.105, .1); h.lineTo(-.105, .1); }, .015, black, .01), (() => { const o = smoothShape(h => { h.moveTo(-.1, .1); h.quadraticCurveTo(0, -.03, .1, .1); h.lineTo(.07, .15); h.lineTo(-.07, .15); }, .015, skin, .008); o.position.z = .012; return o; })());
-  [-1, 1].forEach(s => { const o = smoothShape(h => { h.moveTo(0, -.32); h.lineTo(.185, -.02); h.lineTo(.135, .01); h.lineTo(.165, .05); h.lineTo(.11, .15); h.lineTo(.075, .12); }, .015, M('#4a4b57', {roughness: .75, side: THREE.DoubleSide}), .008); o.scale.x = s; o.position.z = .024; chest.add(o); });
-  chest.position.set(0, 1.03, .178); chest.rotation.x = -.13; torso.add(chest, rot(cyl(.017, .017, .02, C.gold, 0, .665, .178), Math.PI / 2));
-  [-1, 1].forEach(s => torso.add(sph(.105, blazer, s * .245, 1.09, 0)));
-  return {head, eyes, smile, torso, top: blazer, skin, leg: '#26272e', shoe: '#f4f1ea', headY: 1.61, smileY: -.13, smileK: .6};
+  // govde: bol kesim kapusonlu sweatshirt
+  const prof = [[0, .52], [.2, .52], [.245, .56], [.262, .66], [.255, .82], [.262, .98], [.25, 1.08], [.2, 1.16], [.115, 1.2], [0, 1.21]].map(p => new THREE.Vector2(...p));
+  const bodyM = mesh(new THREE.LatheGeometry(new THREE.SplineCurve(prof).getPoints(40), 40), knit); bodyM.scale.set(1.08, 1, .85);
+  const torso = grp(bodyM, cyl(.08, .1, .24, skin, 0, 1.24, 0)), hem = tor(.225, .035, rib, 0, .53, 0), hood = tor(.125, .05, knit, 0, 1.185, -.01);
+  hem.rotation.x = hood.rotation.x = Math.PI / 2; hem.scale.set(1.08, .85, 1); hood.rotation.x += .22; hood.scale.set(1.15, 1, 1.1); torso.add(hem, hood);
+  const pocket = smoothShape(h => { h.moveTo(-.15, 0); h.lineTo(.15, 0); h.lineTo(.15, .07); h.lineTo(.09, .17); h.lineTo(-.09, .17); h.lineTo(-.15, .07); }, .012, rib, .012); pocket.position.set(0, .61, .205); torso.add(pocket);
+  [-1, 1].forEach(s => { torso.add(sph(.108, knit, s * .25, 1.08, 0), rot(cap(.011, .15, '#ffffff', s * .05, 1.02, .222), -.08, 0, s * .05)); });
+  return {head, eyes, smile, torso, top: knit, cuff: rib, skin, leg: jean, shoe: '#f4f1ea', headY: 1.61, smileY: -.13, smileK: .6};
 }
 function userLook() {
   const top = C.teal, head = grp(sph(.34, C.skin, 0, 0, 0)); head.children[0].scale.set(1, 1.03, .95);
@@ -125,7 +124,7 @@ function userLook() {
 }
 function person(kind) {
   const d = kind === 'dev' ? devLook() : userLook(), {head, eyes, smile, torso} = d; head.position.y = d.headY;
-  const arm = s => { const a = grp(cap(.085, .32, d.top, 0, -.2, 0), sph(.09, d.skin, 0, -.45, 0)); a.position.set(s * .31, 1.13, 0); return a; };
+  const arm = s => { const a = grp(cap(.085, .32, d.top, 0, -.2, 0), sph(.09, d.skin, 0, -.45, 0)); if (d.cuff) a.add(cyl(.09, .09, .06, d.cuff, 0, -.375, 0)); a.position.set(s * .31, 1.13, 0); return a; };
   const aL = arm(-1), aR = arm(1);
   const body = grp(torso, head, aL, aR), legs = [-.13, .13].map(x => grp(cap(.095, .34, d.leg, x, .36, 0), box(.19, .13, .32, d.shoe, x, .07, .05, .06)));
   const g = grp(body, ...legs);
