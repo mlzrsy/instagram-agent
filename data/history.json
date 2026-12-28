@@ -94,7 +94,14 @@
     "permalink": "https://www.instagram.com/reel/Dhc0qIaSFTc/",
     "format": "video",
     "model": "gemini-3.8-flash",
-    "seconds": 1931
+    "seconds": 1931,
+    "metrics": {
+      "views": 1216,
+      "likes": 9,
+      "comments": 0,
+      "shares": 6,
+      "age_h": 27
+    }
   },
   {
     "date": "2026-12-27",
@@ -105,7 +112,14 @@
     "permalink": "https://www.instagram.com/reel/DhdW5kTqjYJ/",
     "format": "video",
     "model": "gemini-3.8-flash",
-    "seconds": 490
+    "seconds": 490,
+    "metrics": {
+      "views": 1224,
+      "likes": 6,
+      "comments": 0,
+      "shares": 1,
+      "age_h": 22
+    }
   },
   {
     "date": "2026-12-28",
