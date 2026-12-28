@@ -18,6 +18,9 @@ Her gün GitHub Actions `src/run.py`'yi çalıştırır:
 - **Senaryo kuralları:** `prompts/video.md` · **Yeni nesne/mekân:** `video/kit.js` + `src/video.py` içindeki listeler
 - Video gün boyu üretilemezse son denemede carousel paylaşılır.
 
+## Format denemesi
+Agent ipucu videolarında dört formatı (rehber, hata, liste, bilmece) sırayla dener, yayından yaklaşık bir gün sonra izlenme, beğeni, yorum ve paylaşımı `data/history.json`'a yazar, `test_until` tarihinden sonra en iyi sonucu veren formata ağırlık verir. Ayarlar: `config.yaml` → `experiment` · kapatmak için `enabled: false`
+
 ## Haber videoları ve story
 Günün ipucuna ek olarak, önemli bir teknoloji haberi varsa günde 1 haber videosu paylaşılır (`config.yaml` → `news`). Haber resmi bir kaynaktan ya da en az iki siteden gelmeli; metin kaynakla karşılaştırılır, uyuşmazsa **paylaşılmaz**.
 - **Elle haber eklemek:** `news.queue` · **Kapatmak:** `news.enabled: false`

@@ -59,7 +59,7 @@ def system_prompt(cfg: dict) -> str:
     return (ROOT / "prompts" / "video.md").read_text(encoding="utf-8").format(
         **{k: cfg[k] for k in ("niche", "audience", "tone")},
         video_language={"tr": "Türkçe", "en": "English"}[v["language"]],
-        scene_count=v["scene_count"], min_words=v["min_words"], max_words=v["max_words"])
+        style_rules=v.get("style_rules", "Konunun gerektirdiği sırayla, adım adım ilerle."), scene_count=v["scene_count"], min_words=v["min_words"], max_words=v["max_words"])
 
 
 def check_script(s: dict, cfg: dict) -> list[str]:

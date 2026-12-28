@@ -16,6 +16,10 @@ on:
         type: choice
         default: dry-run
         options: [dry-run, dry-run-haber, config, live]
+      style:
+        description: "Format (bos birakilirsa agent secer): rehber, hata, liste, bilmece"
+        type: string
+        default: ""
       topic:
         description: "Konu (bos birakilirsa agent secer)"
         type: string
@@ -59,11 +63,13 @@ jobs:
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
           LAST_ATTEMPT: ${{ github.event.schedule == '23 12 * * *' }}
           TOPIC: ${{ github.event.inputs.topic }}
+          STYLE: ${{ github.event.inputs.style }}
           PYTHONUNBUFFERED: "1"
           MODE: ${{ github.event.inputs.mode || 'config' }}
         run: |
           ARGS=()
           [ -n "$TOPIC" ] && ARGS+=(--topic "$TOPIC")
+          [ -n "$STYLE" ] && ARGS+=(--style "$STYLE")
           case "$MODE" in
             dry-run) python src/run.py --dry-run "${ARGS[@]}" ;;
             dry-run-haber) python src/run.py --dry-run --news ;;
@@ -77,7 +83,7 @@ jobs:
           git config user.name "instagram-agent"
           git config user.email "actions@users.noreply.github.com"
           git add data/history.json
-          git diff --cached --quiet || (git commit -m "Paylasim kaydi: $(date -u +%F)" && git push)
+          git diff --cached --quiet || (git commit -m "Agent kaydi: $(date -u +%F)" && git push)
 
       - name: Hata bildirimi (gunun son denemesi de basarisizsa)
         if: failure() && ((github.event_name == 'workflow_dispatch' && !startsWith(github.event.inputs.mode, 'dry-run')) || github.event.schedule == '23 12 * * *')

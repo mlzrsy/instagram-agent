@@ -26,8 +26,9 @@ from pydantic import BaseModel
 
 from hello_llm import Carousel, build_system_prompt
 import news
+import strategy
 import video
-from publish import (build_caption, configure_cloudinary, prepare_reel, prepare_story, profile_photo, publish_carousel,
+from publish import (build_caption, configure_cloudinary, graph, prepare_reel, prepare_story, profile_photo, publish_carousel,
                      publish_container, upload_images, upload_reel)
 from render import render
 
@@ -102,7 +103,7 @@ class NewTopic(BaseModel):
     topic: str
 
 
-def pick_topic(cfg: dict, history: list[dict], client: genai.Client) -> str:
+def pick_topic(cfg: dict, history: list[dict], client: genai.Client, hint: str = "") -> str:
     used = {h["topic"].strip().lower() for h in history}
     for t in cfg["topics"]:
         if t.strip().lower() not in used:
@@ -111,20 +112,21 @@ def pick_topic(cfg: dict, history: list[dict], client: genai.Client) -> str:
     print("Konu havuzu bitti, model yeni konu oneriyor...")
     past = "\n".join(f"- {h['topic']}" for h in history[-200:])
     for _ in range(3):  # model eski bir konuyu onerirse tekrar sor
-        topic = _suggest_topic(cfg, past, client)
+        topic = _suggest_topic(cfg, past, client, hint)
         if topic.strip().lower() not in used:
             return topic
         print(f"  ! Onerilen konu daha once islenmis: {topic}")
     raise SystemExit("HATA: Yeni (tekrarsiz) konu bulunamadi; bugun PAYLASILMADI.")
 
 
-def _suggest_topic(cfg: dict, past: str, client: genai.Client) -> str:
+def _suggest_topic(cfg: dict, past: str, client: genai.Client, hint: str = "") -> str:
     resp = generate(
         client, cfg,
         contents=(f"Alan: {cfg['niche']}\nHedef kitle: {cfg['audience']}\n"
                   f"Daha once islenen konular:\n{past}\n\n"
-                  "Bunlardan FARKLI, tek bir Instagram carousel'ine sigacak, somut ve "
-                  "uygulanabilir yeni bir konu oner. Turkce, en fazla 10 kelime."),
+                  f"{hint}\n\n"
+                  "Islenen konulardan FARKLI, tek bir kisa Instagram videosuna sigacak, somut ve "
+                  "uygulanabilir yeni bir konu öner. Doğru Türkçe karakterlerle, en fazla 10 kelime."),
         config={"temperature": 0.9, "response_mime_type": "application/json",
                 "response_schema": NewTopic},
     )
@@ -272,6 +274,10 @@ def main() -> None:
 
     history = load_history()
     today = datetime.now(TZ).date().isoformat()
+    if not dry_run and (cfg.get("experiment") or {}).get("enabled"):
+        tok = (os.getenv("IG_ACCESS_TOKEN") or "").strip()
+        if tok and strategy.measure(history, cfg, datetime.now(TZ), lambda i: graph("GET", i, tok, {"fields": strategy.FIELDS})):
+            save_history(history)
     slot = "news" if "--news" in sys.argv else "tip"
     if not dry_run and not {"--force", "--news"} & set(sys.argv):
         slot = choose_slot(cfg, history, datetime.now(TZ))
@@ -284,10 +290,17 @@ def main() -> None:
         sys.exit("HATA: GEMINI_API_KEY yok (.env veya GitHub Secret).")
     client = genai.Client(api_key=api_key)
 
+    style, base_cfg = None, cfg
+    if slot == "tip" and cfg.get("format") == "video":
+        style = sys.argv[sys.argv.index("--style") + 1] if "--style" in sys.argv else strategy.choose(history, cfg, datetime.now(TZ).date())
+        cfg = strategy.apply(cfg, style)
     if slot == "news":
         topic = "(haber araniyor)"
+    elif "--topic" in sys.argv:
+        topic = sys.argv[sys.argv.index("--topic") + 1]
     else:
-        topic = sys.argv[sys.argv.index("--topic") + 1] if "--topic" in sys.argv else pick_topic(cfg, history, client)
+        hint = f"\nVideo formatı: {strategy.STYLES[style]['rules']}{strategy.topic_hint(history, cfg)}" if style and cfg.get("experiment") else ""
+        topic = pick_topic(cfg, history, client, hint)
     fmt = cfg.get("format", "carousel")
     print(f"Mod: {'DRY RUN (paylasmaz)' if dry_run else 'CANLI'} | Format: {fmt} | Model: {cfg['model']}\nKonu: {topic}")
 
@@ -323,7 +336,7 @@ def main() -> None:
             if dry_run or os.getenv("LAST_ATTEMPT") != "true":
                 raise
             print(f"\n! Video uretilemedi ({type(e).__name__}: {e}); bugun carousel paylasiliyor.", flush=True)
-            fmt, reel = "carousel", None
+            fmt, reel, style, cfg = "carousel", None, None, base_cfg
     if reel is None:
         content = approved(write_carousel, check, cfg, topic, client)
         (out / "carousel.json").write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -349,7 +362,7 @@ def main() -> None:
     print(f"\n✅ Paylasildi: {result['permalink']}")
 
     history.append({"date": today, "at": datetime.now(TZ).isoformat(timespec="seconds"), "kind": slot, "topic": topic, **result,
-                    "format": fmt, "model": cfg["model"], "seconds": round(time.time() - started)})
+                    "format": fmt, **({"style": style} if style else {}), "model": cfg["model"], "seconds": round(time.time() - started)})
     save_history(history)      # once hafiza: story hata verse bile ayni gonderi tekrarlanmaz
     if reel:
         share_story(cfg, ig_id, token, video_url)

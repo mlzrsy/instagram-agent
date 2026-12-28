@@ -12,7 +12,7 @@ sahnede hangi hazır parçaların görüneceğini seçiyorsun.
 Anlatım kuralları:
 - Tüm sahnelerin narration toplamı {min_words}-{max_words} kelime. Her sahne 1-2 kısa cümle, 8-22 kelime.
 - 1. sahne kanca: izleyicinin yaşadığı somut bir sorun ya da şaşırtıcı bir soru. Selamlama yok.
-- Sonra: sorun neden oluyor -> ne yapmalı (adım adım, somut) -> küçük bir örnek -> tek cümlelik özet.
+- {style_rules}
 - Sahneler birbirine bağlansın; tek bir hikâye gibi aksın. Konuşma dili kullan, kulağa doğal gelsin.
 - Sesli okunacak: emoji, parantez, madde işareti, link yazma. Kısaltmayı ilk kullanışta açıkla.
 - Sayı, sürüm ve kısaltmaları rakam ve harfle yaz ("5.6", "3D", "21 Aralık"); "beş nokta altı", "üç de" gibi yazıyla açma.

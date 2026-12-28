@@ -19,6 +19,16 @@ video:
     tr: {outro_voice: "Her gün yeni bir growth ipucu için takip et!", outro_line: "Her gün bir ASO ve growth ipucu", follow: "Takip et", following: "Takiptesin ✓"}
     en: {outro_voice: "Follow for a new growth tip every day!", outro_line: "One ASO and growth tip a day", follow: "Follow", following: "Following ✓"}
 
+# ---- Format denemesi ----
+# Agent ipucu videosunda formatlari sirayla dener, yaklasik 1 gun sonraki sonuclari olcer, sonra tutana agirlik verir.
+# Formatlar: rehber, hata, liste, bilmece (kurallari: src/strategy.py)
+experiment:
+  enabled: true
+  test_until: 2026-12-31     # bu tarihe kadar hepsi sirayla denenir
+  explore: 0.3               # sonrasinda da videolarin bu kadari baska formatlara ayrilir
+  measure_after_hours: 20
+  weights: {views: 1, likes: 5, comments: 10, shares: 15}   # puan = izlenme + 5*begeni + 10*yorum + 15*paylasim
+
 # ---- Haber videolari ----
 # Gunun ipucu videosuna EK olarak, onemli bir teknoloji haberi varsa gunde 1 haber videosu.
 news:
