@@ -106,5 +106,16 @@
     "format": "video",
     "model": "gemini-3.8-flash",
     "seconds": 490
+  },
+  {
+    "date": "2026-12-28",
+    "at": "2026-12-28T11:38:40+03:00",
+    "kind": "tip",
+    "topic": "Push bildirim izin oranını artıran Pre-Prompt hazırlama rehberi",
+    "media_id": "18140724508786257",
+    "permalink": "https://www.instagram.com/reel/DhfFy_RBufm/",
+    "format": "video",
+    "model": "gemini-3.8-flash",
+    "seconds": 916
   }
 ]
