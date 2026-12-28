@@ -102,3 +102,10 @@ jobs:
           path: output/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: GECICI onizleme
+        if: always()
+        run: |
+          mkdir -p /tmp/pv && cp output/video/reel.mp4 output/script.json /tmp/pv/ || true
+          cd /tmp/pv && git init -q -b onizleme && git config user.name a && git config user.email a@users.noreply.github.com
+          git add -A && git commit -qm onizleme && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" onizleme
