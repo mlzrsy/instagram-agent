@@ -131,5 +131,16 @@
     "format": "video",
     "model": "gemini-3.8-flash",
     "seconds": 916
+  },
+  {
+    "date": "2026-12-29",
+    "at": "2026-12-29T02:01:18+03:00",
+    "kind": "tip",
+    "topic": "Çapraz yerelleştirme ile App Store'da ekstra anahtar kelime kazanma",
+    "media_id": "17933888859185839",
+    "permalink": "https://www.instagram.com/reel/Dhgoi1SupIz/",
+    "format": "video",
+    "model": "gemini-3.8-flash",
+    "seconds": 722
   }
 ]
