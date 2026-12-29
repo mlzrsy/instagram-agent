@@ -148,6 +148,13 @@
     "permalink": "https://www.instagram.com/reel/Dhgoi1SupIz/",
     "format": "video",
     "model": "gemini-3.8-flash",
-    "seconds": 722
+    "seconds": 722,
+    "metrics": {
+      "views": 391,
+      "likes": 1,
+      "comments": 0,
+      "shares": 2,
+      "age_h": 21
+    }
   }
 ]
