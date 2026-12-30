@@ -167,5 +167,16 @@
     "format": "video",
     "model": "gemini-3.8-flash",
     "seconds": 575
+  },
+  {
+    "date": "2026-12-30",
+    "at": "2026-12-30T20:23:16+03:00",
+    "kind": "news",
+    "topic": "Android Ağ Yığını Kuantum Dirençli Güvenlik Güncellemesi Alıyor",
+    "media_id": "18151060504587742",
+    "permalink": "https://www.instagram.com/reel/DhlLaKlK1l2/",
+    "format": "video",
+    "model": "gemini-3.8-flash",
+    "seconds": 886
   }
 ]
