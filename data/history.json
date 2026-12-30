@@ -156,5 +156,16 @@
       "shares": 2,
       "age_h": 21
     }
+  },
+  {
+    "date": "2026-12-30",
+    "at": "2026-12-30T11:13:52+03:00",
+    "kind": "tip",
+    "topic": "Apple editörlerine uygulamanızı öne çıkarttırma (featuring) başvuru rehberi",
+    "media_id": "18114025658351868",
+    "permalink": "https://www.instagram.com/reel/DhkMkwhCBEM/",
+    "format": "video",
+    "model": "gemini-3.8-flash",
+    "seconds": 575
   }
 ]
