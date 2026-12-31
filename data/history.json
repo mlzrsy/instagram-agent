@@ -166,7 +166,14 @@
     "permalink": "https://www.instagram.com/reel/DhkMkwhCBEM/",
     "format": "video",
     "model": "gemini-3.8-flash",
-    "seconds": 575
+    "seconds": 575,
+    "metrics": {
+      "views": 3091,
+      "likes": 16,
+      "comments": 0,
+      "shares": 48,
+      "age_h": 24
+    }
   },
   {
     "date": "2026-12-30",
@@ -178,5 +185,16 @@
     "format": "video",
     "model": "gemini-3.8-flash",
     "seconds": 886
+  },
+  {
+    "date": "2026-12-31",
+    "at": "2026-12-31T11:12:02+03:00",
+    "kind": "tip",
+    "topic": "Apple Search Ads ile organik ASO sıralamasını yükseltme rehberi",
+    "media_id": "18121855013115288",
+    "permalink": "https://www.instagram.com/reel/DhmxIwKPzhC/",
+    "format": "video",
+    "model": "gemini-3.8-flash",
+    "seconds": 465
   }
 ]
