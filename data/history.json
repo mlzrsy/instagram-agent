@@ -184,7 +184,14 @@
     "permalink": "https://www.instagram.com/reel/DhlLaKlK1l2/",
     "format": "video",
     "model": "gemini-3.8-flash",
-    "seconds": 886
+    "seconds": 886,
+    "metrics": {
+      "views": 1246,
+      "likes": 6,
+      "comments": 0,
+      "shares": 2,
+      "age_h": 24
+    }
   },
   {
     "date": "2026-12-31",
