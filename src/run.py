@@ -103,9 +103,22 @@ class NewTopic(BaseModel):
     topic: str
 
 
+def topic_name(t: str | dict) -> str:
+    """Havuzdaki konu duz metin ya da {topic, facts, sites} olabilir."""
+    return t["topic"] if isinstance(t, dict) else t
+
+
+def topic_source(cfg: dict, topic: str) -> dict | None:
+    """Konunun dogrulanmis bilgileri varsa {topic, source, sites}; duz konularda None."""
+    for t in cfg["topics"]:
+        if isinstance(t, dict) and t.get("facts") and t["topic"].strip().lower() == topic.strip().lower():
+            return {"topic": t["topic"], "source": t["facts"], "sites": t.get("sites") or []}
+    return None
+
+
 def pick_topic(cfg: dict, history: list[dict], client: genai.Client) -> str:
     used = {h["topic"].strip().lower() for h in history}
-    for t in cfg["topics"]:
+    for t in map(topic_name, cfg["topics"]):
         if t.strip().lower() not in used:
             return t
     # Konu havuzu bitti -> model gecmise bakip yeni bir konu onerir
@@ -135,9 +148,9 @@ def _suggest_topic(cfg: dict, past: str, client: genai.Client) -> str:
 
 
 # ---------- 2) Yaz ----------
-def write_carousel(cfg: dict, topic: str, client: genai.Client, feedback: list[str]) -> dict:
+def write_carousel(cfg: dict, topic: str, client: genai.Client, feedback: list[str], brief: str | None = None) -> dict:
     thinking = {"thinking_config": {"thinking_level": cfg["thinking_level"]}} if cfg.get("thinking_level") else {}
-    prompt = f"Konu: {topic}"
+    prompt = brief or f"Konu: {topic}"
     if feedback:
         prompt += ("\n\nOnceki taslak su kontrollerden gecemedi, bunlari duzelterek bastan yaz:\n"
                    + "\n".join(f"- {f}" for f in feedback))
@@ -273,11 +286,30 @@ def share_story(cfg: dict, ig_id: str, token: str, video_url: str) -> None:
         print(f"! Story paylasilamadi (gonderi yayinda): {type(e).__name__}: {str(e)[:300]}")
 
 
+def checker(cfg: dict, client):
+    """Secme ve dogrulama yedek modelle baslar: ana modelin gunluk ucretsiz kotasi metin yazimina kalsin."""
+    order = [*(cfg.get("fallback_models") or [])[:1], cfg["model"], *(cfg.get("fallback_models") or [])[1:]]
+    return lambda c, **k: generate(client, {**c, "model": order[0], "fallback_models": order[1:]}, **k)
+
+
+def tip_content(cfg: dict, topic: str, client, write, check_fn) -> dict:
+    """Gunun ipucu. Konuda hazir bilgi (facts) varsa metin yalnizca ona dayanir ve ona gore dogrulanir."""
+    src = topic_source(cfg, topic)
+    if not src:
+        return approved(write, check_fn, cfg, topic, client)
+    gen = checker(cfg, client)
+
+    def check_facts(d, c):
+        return check_fn(d, c) or news.verify(d, src, c, gen)
+    content = approved(lambda c, t, cl, fb: write(c, t, cl, fb, news.tip_brief(src)), check_facts, cfg, topic, client)
+    if src["sites"]:
+        content["caption"] = f"{content['caption']}\n\nKaynak: {', '.join(src['sites'])}"
+    return content
+
+
 def news_script(cfg: dict, history: list[dict], client) -> dict | None:
     """Haber videosu. Uygun haber yoksa ya da dogrulanamazsa sessizce atlanir."""
-    # Secme ve dogrulama yedek modelle baslar: ana modelin gunluk ucretsiz kotasi metin yazimina kalsin
-    order = [*(cfg.get("fallback_models") or [])[:1], cfg["model"], *(cfg.get("fallback_models") or [])[1:]]
-    gen = lambda c, **k: generate(client, {**c, "model": order[0], "fallback_models": order[1:]}, **k)
+    gen = checker(cfg, client)
     item = news.find(cfg, history, gen)
     if not item:
         print("Bugun paylasmaya deger, dogrulanabilir haber yok; haber videosu atlandi.")
@@ -350,7 +382,7 @@ def main() -> None:
                     return
                 topic, cfg = content["topic"], {**cfg, "brand": {**cfg["brand"], "tag": cfg["news"]["tag"]}}
             else:
-                content = approved(write_script, check_video, cfg, topic, client)
+                content = tip_content(cfg, topic, client, write_script, check_video)
             (out / "script.json").write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
             reel = video.produce(content, cfg, client, with_retry, profile_photo(ig_id, token) if token else None)
             if not dry_run:
@@ -368,7 +400,7 @@ def main() -> None:
             print(f"\n! Video uretilemedi ({type(e).__name__}: {e}); bugun carousel paylasiliyor.", flush=True)
             fmt, reel = "carousel", None
     if reel is None:
-        content = approved(write_carousel, check, cfg, topic, client)
+        content = tip_content(cfg, topic, client, write_carousel, check)
         (out / "carousel.json").write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
         print("\nSlaytlar ciziliyor...")
         slides_dir = out / "slides"

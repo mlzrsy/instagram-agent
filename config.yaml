@@ -85,7 +85,8 @@ banned_phrases:
   - "kesin sonuç"
   - "zengin ol"
 
-# Sırayla kullanılır; daha önce paylaşılanlar atlanır. Liste bitince agent yeni konu üretir.
+# Sırayla kullanılır (günde 1); daha önce paylaşılanlar atlanır. Liste bitince agent yeni konu üretir.
+# Konu düz metin ya da {topic, sites, facts} olabilir: facts varsa metin yalnızca o bilgilere dayanır ve paylaşmadan önce onlarla karşılaştırılır.
 topics:
   - "App Store ekran görüntüleri ile dönüşüm oranını artırma"
   - "Uygulama başlığı ve subtitle'da anahtar kelime seçimi"
@@ -94,6 +95,63 @@ topics:
   - "Paywall A/B testinde sık yapılan hatalar"
   - "Custom Product Pages ne zaman kullanılır"
   - "Retention: D1, D7, D30 ne anlatır"
+  # 1 Ocak 2027: Meliz'in gönderdiği videolardan çıkan konular (bilgiler resmi sayfalardan kontrol edildi)
+  - topic: "App Store ekran görüntülerini Claude'a hazırlatmak: ASO Shots"
+    sites: [github.com/ceorkm/aso-shots]
+    facts: |
+      ASO Shots, Claude Code için ücretsiz ve açık kaynak (MIT lisanslı) bir beceri (skill). Codex ve Cursor gibi araçlarla da çalışıyor.
+      Uygulamanın ham ekran görüntülerini mağazaya hazır bir sete dönüştürüyor.
+      Önce metin yazılıyor: her görsel için tek başlık, tasarımdan önce kullanıcının onayına sunuluyor.
+      18 hazır stil var. İlk görsel için 3 farklı yön öneriyor, kullanıcı birini seçiyor.
+      Uygulamanın gerçek arayüzünü yapay zekaya yeniden çizdirmiyor; yapay zeka yalnızca gerektiğinde arka plan, kişi, nesne gibi ek görseller için kullanılıyor.
+      App Store ve Google Play ölçülerinde PNG çıktısı veriyor.
+      Kullanım: ekran görüntülerini ekle ve "Use ASO Shots to redesign these App Store screenshots" yaz.
+      Gerekenler: Claude Code, Node 18 veya üstü, Playwright, Python 3. Yapay zeka görselleri için ayrıca Codex eklentisi ya da OpenAI veya Gemini anahtarı gerekiyor.
+      Genel öneri: çıkan görselleri yayına almadan önce kendin kontrol et; görseller uygulamayı doğru yansıtmalı.
+  - topic: "Yeni uygulamana ilk kurman gereken 3 araç: Mixpanel, RevenueCat, Superwall"
+    sites: [mixpanel.com, revenuecat.com, superwall.com]
+    facts: |
+      Üç araç üç ayrı soruya cevap veriyor: Mixpanel kullanıcı nerede bırakıyor, RevenueCat kim abone, Superwall hangi paywall daha iyi çalışıyor.
+      Mixpanel: kullanıcı davranışı analizi. Huni (funnel) raporu, onboarding'in hangi adımında kullanıcı kaybettiğini gösterir. Ücretsiz planda ayda 1 milyon olaya kadar.
+      Huni örneği (varsayımsal, gerçek veri değil): üçüncü ekrana 100 kişiden 97'si, dördüncü ekrana 70'i geliyorsa sorun dördüncü ekrana geçişte aranır.
+      RevenueCat: uygulama içi abonelik ve satın alma altyapısı. iOS'ta abone olan biri Android'den giriş yaptığında aboneliğinin tanınması gibi durumlarla uğraşmayı kolaylaştırır. Aylık takip edilen gelir 2.500 doların altındayken ücretsiz; 2.500 dolara ulaşınca yüzde 1 ücret alıyor.
+      Superwall: paywall ekranlarını hazır şablonlarla kurmaya ve A/B testi yapmaya yarar. Ücretsiz Indie planı, Superwall paywall'larından gelen aylık 10 bin dolar gelire kadar; sonrasında yüzde 1.
+      RevenueCat'in de paywall ve A/B testi araçları var, yani iki araç kısmen örtüşüyor; küçük bir uygulama tek araçla başlayabilir.
+      Kullanıcı verisi toplayan araçlarda gizlilik politikası ve gereken izinler unutulmamalı.
+      Fiyatlar 1 Ocak 2027'de kontrol edildi, değişebilir.
+  - topic: "Kendi hesabının normalini aşan Reels'i bul: Instagram Agent Skill"
+    sites: [github.com/Jakeschincariol/instagram-agent-skill]
+    facts: |
+      Bağlam: uygulamasını Instagram'da tanıtmak isteyen geliştiriciler için.
+      Instagram Agent Skill, Claude için ücretsiz ve açık kaynak (MIT lisanslı) 13 beceriden oluşan bir paket.
+      Instagram hesabına bağlanmıyor ve hiçbir şeyi kendisi paylaşmıyor: taslağı o yazıyor, paylaşan sensin.
+      ig-reel: bir fikir için 26 açılış kalıbından 3 açılış cümlesi yazıyor ve puanlıyor.
+      ig-viral: alanındaki Reels'leri ham izlenmeye göre değil, hesabın kendi ortanca izlenmesini kaç kat aştığına göre sıralıyor.
+      Neden önemli: 2 milyon takipçili bir hesapta 400 bin izlenme sıradan olabilir; 4 bin takipçili bir hesapta 400 bin izlenme ise incelemeye değer bir fikirdir.
+      ig-profile: profili 100 üzerinden puanlıyor ve önce neyi düzelteceğini söylüyor.
+      Paketi hazırlayan kişi kendi testinde, açılış puanının zayıf açılışları ayıklamada işe yaradığını ama hangi videonun tutacağını tahmin edemediğini yazıyor.
+      Paketsiz de yapılabilir: bir hesabın son 10-12 videosunun ortanca izlenmesini bul, onu birkaç kat aşan videonun açılış cümlesini incele.
+  - topic: "App Store sayfanda çoğu kişinin boş bıraktığı 5 yer"
+    sites: [developer.apple.com]
+    facts: |
+      Konu, mağaza sayfasında kolayca unutulan beş alan.
+      1) Tanıtım metni (promotional text): en fazla 170 karakter, açıklamanın en üstünde görünür, yeni sürüm göndermeden istediğin zaman değiştirilir. Arama sıralamasını etkilemez.
+      2) Açıklamanın ilk cümlesi: kullanıcı "daha fazla"ya dokunmadan yalnızca baş kısmı görür, en önemli cümle odur.
+      3) İlk ekran görüntüleri: uygulama önizleme videosu yoksa ilk 1 ile 3 görsel arama sonuçlarında görünür (yönüne göre). En fazla 10 görsel eklenebilir.
+      4) Önizleme videosu: en fazla 3 video, her biri 30 saniyeye kadar. Sessiz ve otomatik oynar, bu yüzden ilk saniyeler sessizken de anlaşılmalı.
+      5) Yorumlara cevap: App Store Connect'ten cevap verilince kullanıcıya bildirim gider ve yorumunu güncelleyebilir.
+      Bugün yapılabilecek tek iş: tanıtım metnini doldurmak, çünkü yeni sürüm gerektirmez.
+  - topic: "Reels'in neden izlenmedi? Claude'la 3 adımda teşhis"
+    sites: [github.com/vyralcontent/content-skills]
+    facts: |
+      Bağlam: uygulamasını Reels ile tanıtan geliştiriciler için.
+      Content Skills, kısa video üretenler için ücretsiz ve açık kaynak (MIT lisanslı) bir beceri paketi; Vyral Content adlı şirket destekliyor. Claude ve Cursor gibi araçlarda çalışıyor.
+      İçindeki viral-instagram-reels becerisi, Instagram istatistiklerindeki sayıları Claude'a verince olası sorunu bulmaya yardım ediyor. Hesaba bağlanmıyor; sayıları sen yapıştırıyorsun.
+      Adım 1, ilk 3 saniye: izleyici hemen kaçıyorsa sorun büyük olasılıkla açılışta.
+      Adım 2, paylaşım: pakete göre mesajla gönderilme, takipçi olmayanlara ulaşmada beğeniden daha güçlü bir işaret. "Bunu kime gönderir?" sorusunun cevabı yoksa video yayılmakta zorlanır.
+      Adım 3, özgünlük: pakete göre başka uygulamanın filigranını taşıyan ya da yeniden paylaşım gibi duran videolar yeni kişilere daha az gösteriliyor.
+      Video çok izlenip takipçi getirmediyse, pakete göre hesabın ne anlattığı videodan anlaşılmamış olabilir.
+      Paket bir videonun tutacağını vaat etmiyor; olası nedeni gösteriyor.
 
 # ---- Marka / görsel ----
 brand:

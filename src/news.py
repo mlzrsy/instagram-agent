@@ -131,8 +131,23 @@ def brief(n: dict) -> str:
             + RULE + f"\n\n<kaynaklar>\n{n['source']}\n</kaynaklar>")
 
 
+def tip_brief(n: dict) -> str:
+    """Bilgileri hazir verilmis ipucu konusu (config.yaml -> topics icindeki facts)."""
+    return (f"Konu: {n['topic']}\n\nTürkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) her alanda doğru kullan. "
+            "Ürün, sayı, fiyat ve koşul bilgilerini YALNIZCA aşağıdaki kaynaktan al; kaynakta olmayan özellik, sayı ya da sonuç ekleme. "
+            "'Kadar', 'yaklaşık' gibi sınırlayıcı sözleri koru. Ürün adlarını aynen yaz. Hepsini sığdırmaya çalışma; en işe yarayan kısmı seç. "
+            "Reklam dili kullanma, sonuç vaat etme. " + RULE + f"\n\n<kaynaklar>\n{n['source']}\n</kaynaklar>")
+
+
+def _said(d: dict) -> str:
+    """Videonun ya da carousel'in izleyiciye gorunen butun metni."""
+    if "slides" in d:
+        return "\n".join([*(f"{s['title']}: {s['body']}" for s in d["slides"]), d["caption"]])
+    return "\n".join([d["hook"], *(f"{s['narration']} [{s['label']}] [{s['bubble']}]" for s in d["scenes"]), d["caption"]])
+
+
 def verify(script: dict, n: dict, cfg: dict, generate) -> list[str]:
-    said = "\n".join([script["hook"], *(f"{s['narration']} [{s['label']}] [{s['bubble']}]" for s in script["scenes"]), script["caption"]])
+    said = _said(script)
     v = generate(cfg, contents=f"<kaynaklar>\n{n['source']}\n</kaynaklar>\n\n<metin>\n{said}\n</metin>", config={
         "system_instruction": RULE + "Sen titiz bir dogrulama editorusun. Metindeki her olgusal iddiayi (tarih, sayi, isim, ozellik, kosul) "
             "kaynaklarla karsilastir. Kaynakta olmayan, yanlis ya da abartilan iddialari kisa kisa listele. "

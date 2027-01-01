@@ -4,7 +4,7 @@ Mobil uygulama / ASO / growth konusunda her gün bir Instagram carousel'i ürete
 
 ## Nasıl çalışır
 Her gün GitHub Actions `src/run.py`'yi çalıştırır:
-1. **Konu seç:** `config.yaml` → `topics` listesinden daha önce paylaşılmamış ilk konu (`data/history.json`). Liste bitince model geçmişe bakıp yeni konu önerir.
+1. **Konu seç:** `config.yaml` → `topics` listesinden daha önce paylaşılmamış ilk konu (`data/history.json`). Liste bitince model geçmişe bakıp yeni konu önerir. Konuya `facts` eklenirse metin yalnızca o bilgilere dayanır ve paylaşmadan önce onlarla karşılaştırılır.
 2. **Yaz:** Gemini, `prompts/writer.md` kurallarıyla slaytları, caption'ı ve hashtag'leri yapılandırılmış JSON olarak üretir.
 3. **Kontrol et:** slayt sayısı, uzunluklar, hashtag biçimi, yasaklı ifadeler. Geçmezse hatalarla birlikte yeniden yazdırılır (en fazla 2 deneme). Yine geçmezse o gün **paylaşılmaz**.
 4. **Çiz:** Jinja şablonu + Playwright → 1080x1350 PNG.
