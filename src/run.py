@@ -219,6 +219,34 @@ def check_post(c: dict, cfg: dict, body: str) -> list[str]:
     return errors
 
 
+# ---------- Paylasim saatleri (Turkiye) ----------
+def window(cfg: dict) -> tuple[int, int, int]:
+    """(baslangic, son baslama, bitis) saatleri. Ayar yoksa da gece korumasi gecerlidir."""
+    p = cfg.get("posting_hours") or {}
+    return p.get("start", 9), p.get("last_start", 22), p.get("end", 23)
+
+
+def may_start(cfg: dict, now: datetime) -> bool:
+    start, last_start, _ = window(cfg)
+    return start <= now.hour < last_start
+
+
+def may_publish(cfg: dict, now: datetime) -> bool:
+    start, _, end = window(cfg)
+    return start <= now.hour < end
+
+
+def is_last_attempt(cfg: dict, now: datetime) -> bool:
+    """Gunun son zamanlanmis denemesi ya da aksam oldu (GitHub gecikirse son deneme geceye kalip atlanir)."""
+    return os.getenv("LAST_ATTEMPT") == "true" or now.hour >= window(cfg)[1] - 3
+
+
+def missed_day(cfg: dict, history: list[dict], now: datetime) -> str | None:
+    """Saat disinda calisirken: kapanan gunde ipucu paylasilmamissa o gunun tarihi."""
+    day = (now - timedelta(days=1) if now.hour < window(cfg)[0] else now).date().isoformat()
+    return None if any(h.get("date") == day and h.get("kind", "tip") == "tip" for h in history) else day
+
+
 # ---------- Ana akis ----------
 def choose_slot(cfg: dict, history: list[dict], now: datetime) -> str | None:
     """Siradaki is: "tip" (gunun ipucu), "news" (haber videosu) ya da None (bugunluk tamam)."""
@@ -279,6 +307,14 @@ def main() -> None:
         tok = (os.getenv("IG_ACCESS_TOKEN") or "").strip()
         if tok and analysis.measure(history, cfg, datetime.now(TZ), lambda i: graph("GET", i, tok, {"fields": analysis.FIELDS})):
             save_history(history)
+    now = datetime.now(TZ)
+    if not dry_run and "--force" not in sys.argv and not may_start(cfg, now):
+        start, last_start, _ = window(cfg)
+        print(f"Saat {now:%H:%M} (TR): paylasim saatleri disinda ({start:02d}:00-{last_start:02d}:00). Paylasim yapilmadi.")
+        missed = missed_day(cfg, history, now)
+        if missed and os.getenv("LAST_ATTEMPT") == "true":
+            sys.exit(f"HATA: {missed} gunu paylasim yapilamadi.")   # issue acilsin
+        return
     slot = "news" if "--news" in sys.argv else "tip"
     if not dry_run and not {"--force", "--news"} & set(sys.argv):
         slot = choose_slot(cfg, history, datetime.now(TZ))
@@ -327,7 +363,7 @@ def main() -> None:
                 print(f"\n! Haber videosu uretilemedi, atlandi: {type(e).__name__}: {str(e)[:300]}")
                 return
             # Son denemeye kadar videoda israr et; son denemede gun bos gecmesin diye carousel paylas
-            if dry_run or os.getenv("LAST_ATTEMPT") != "true":
+            if dry_run or not is_last_attempt(cfg, datetime.now(TZ)):
                 raise
             print(f"\n! Video uretilemedi ({type(e).__name__}: {e}); bugun carousel paylasiliyor.", flush=True)
             fmt, reel = "carousel", None
@@ -346,6 +382,14 @@ def main() -> None:
     if dry_run:
         print("\nDRY RUN: sonuc output/ icinde, Instagram'a paylasilmadi.")
         return
+
+    # Uretim uzun surduyse geceye kalmasin: yayindan hemen once saate tekrar bak
+    if "--force" not in sys.argv and not may_publish(cfg, datetime.now(TZ)):
+        msg = f"Saat {datetime.now(TZ):%H:%M} (TR): paylasim saati gecti, yayinlanmadi."
+        if slot == "news":
+            print(msg)
+            return
+        sys.exit(f"HATA: {msg}")
 
     configure_cloudinary()
     print("\nYukleniyor ve Instagram'a paylasiliyor...", flush=True)

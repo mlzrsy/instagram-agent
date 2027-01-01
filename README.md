@@ -30,7 +30,8 @@ Günün ipucuna ek olarak, önemli bir teknoloji haberi varsa günde 1 haber vid
 - **Durdurmak:** GitHub → Actions → "Gunluk Instagram paylasimi" → `...` → **Disable workflow** (telefondan da olur). Ya da `config.yaml` → `paused: true`
 - **Paylaşmadan denemek:** Actions → Run workflow → mode: `dry-run` (slaytlar çalışmanın "Artifacts" bölümüne düşer)
 - **Konu/ton/model:** `config.yaml`; yazım kuralları `prompts/writer.md`
-- **Saat:** `.github/workflows/daily.yml` → `cron` satırı (UTC; Türkiye = UTC+3)
+- **Paylaşım saatleri:** `config.yaml` → `posting_hours` (Türkiye saati). GitHub geç başlatsa da bu saatlerin dışında paylaşılmaz; elle çalıştırma (`live`) da buna uyar
+- **Deneme saatleri:** `.github/workflows/daily.yml` → `cron` satırları (UTC; Türkiye = UTC+3)
 - **Yanlış gönderi:** Instagram uygulamasından elle sil
 
 ## Gizli bilgiler

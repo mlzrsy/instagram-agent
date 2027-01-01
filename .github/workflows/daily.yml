@@ -4,11 +4,12 @@ on:
   schedule:
     # GitHub zamanlanmis isleri saatlerce gec baslatabiliyor (Aralik 2026'da ~7,5 saat).
     # Bu yuzden ilk deneme 04:23 TR'de; gecikmeyle paylasim ogleye dogru cikar.
+    # Paylasim saatleri disina (config.yaml -> posting_hours) denk gelen calisma paylasim yapmadan cikar.
     # Ilk basarili calisma gunun ipucunu, sonraki calisma (varsa) haber videosunu paylasir.
     - cron: "23 1 * * *"    # 04:23 TR
-    - cron: "23 5 * * *"    # 08:23 TR
+    - cron: "23 6 * * *"    # 09:23 TR
     - cron: "23 9 * * *"    # 12:23 TR
-    - cron: "23 12 * * *"   # 15:23 TR (son deneme; gecikse de gece yarisini gecmesin)
+    - cron: "23 12 * * *"   # 15:23 TR (son deneme; geceye kalirsa paylasmaz, gun bos gectiyse issue acar)
   workflow_dispatch:   # Actions sekmesinden "Run workflow" ile elle calistirma
     inputs:
       mode:
