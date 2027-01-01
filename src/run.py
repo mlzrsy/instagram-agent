@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HISTORY = ROOT / "data" / "history.json"
 TZ = ZoneInfo("Europe/Istanbul")
 MAX_ATTEMPTS = 3
+MAX_HASHTAGS = 5   # Instagram gonderi basina en fazla 5 hashtag kabul ediyor
 HASHTAG_RE = re.compile(r"^#[a-z0-9_]+$", re.IGNORECASE)
 # Gemini "yogunluk" (503) gibi gecici hatalarda bekleme sureleri (saniye)
 RETRY_WAITS = [30, 90, 180, 300]
@@ -186,6 +187,7 @@ def approved(write, check_fn, cfg, topic, client, attempts: int = MAX_ATTEMPTS) 
     for attempt in range(1, attempts + 1):
         print(f"\n[{attempt}/{attempts}] Icerik yaziliyor...", flush=True)
         draft = write(cfg, topic, client, feedback)
+        draft["hashtags"] = draft.get("hashtags", [])[:MAX_HASHTAGS]   # fazlasi icin yeniden yazdirma, kirp
         feedback = check_fn(draft, cfg)
         if not feedback:
             print("  ✓ Kontroller gecti")
@@ -220,8 +222,8 @@ def check_post(c: dict, cfg: dict, body: str) -> list[str]:
     if not 20 <= len(c["caption"]) <= 1800:
         errors.append(f"Caption uzunlugu {len(c['caption'])} karakter; 20-1800 arasi olmali.")
     tags = c.get("hashtags", [])
-    if not 3 <= len(tags) <= 10:
-        errors.append(f"Hashtag sayisi {len(tags)}; 3-10 arasi olmali.")
+    if not 3 <= len(tags) <= MAX_HASHTAGS:
+        errors.append(f"Hashtag sayisi {len(tags)}; 3-{MAX_HASHTAGS} arasi olmali.")
     bad = [t for t in tags if not HASHTAG_RE.match(t)]
     if bad:
         errors.append(f"Gecersiz hashtag(ler): {', '.join(bad)} (# ile baslamali, Turkce karakter/bosluk olmamali).")

@@ -12,6 +12,6 @@ Kurallar:
 - Somut örnek ve uygulanabilir adım ver. Uydurma istatistik, uydurma kaynak YAZMA.
   Emin olmadığın bir rakam varsa rakam kullanma.
 - Caption: 2-4 cümle, carousel'i özetler, sonunda bir soru sorar.
-- Hashtag: 5-8 adet. Instagram'da gerçekten kullanılan, yaygın etiketler seç
+- Hashtag: 4-5 adet (en fazla 5; Instagram sınırı). Instagram'da gerçekten kullanılan, yaygın etiketler seç
   (örn. #aso, #appstoreoptimization, #indiedev, #mobilapp, #growth).
   Uydurma, birleşik veya anlamsız kelime üretme. Hashtag'lerde Türkçe karakter kullanma.

@@ -31,4 +31,4 @@ Görsel kuralları:
 
 hook: 1. sahnede ekranda duran büyük yazı, en fazla 6 kelime.
 caption: 2-4 cümle, videoyu özetler, sonunda bir soru sorar.
-hashtags: 5-8 adet, gerçekten kullanılan yaygın etiketler (örn. #aso, #appstoreoptimization, #indiedev, #growth). Türkçe karakter yok.
+hashtags: 4-5 adet (en fazla 5; Instagram sınırı), gerçekten kullanılan yaygın etiketler (örn. #aso, #appstoreoptimization, #indiedev, #growth). Türkçe karakter yok.
