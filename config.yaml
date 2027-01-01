@@ -41,7 +41,7 @@ linkedin:
   min_chars: 1100
   max_chars: 1900          # LinkedIn siniri 3000
   max_hashtags: 4
-  signature: "P.S. I offer ASO and growth consulting for mobile apps. If you'd like a second pair of eyes on yours, my DMs are open."   # yalnizca ipucu postlarinda; istemezsen bos birak
+  signature: ""            # postun sonuna eklenecek not; Meliz istemedi (1 Ocak 2027), bos kalsin
   banned_phrases: ["guarantee", "game-changer", "game changer", "fast-paced world"]
 
 # ---- Haber videolari ----
