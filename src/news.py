@@ -147,8 +147,11 @@ def _said(d: dict) -> str:
 
 
 def verify(script: dict, n: dict, cfg: dict, generate) -> list[str]:
-    said = _said(script)
-    v = generate(cfg, contents=f"<kaynaklar>\n{n['source']}\n</kaynaklar>\n\n<metin>\n{said}\n</metin>", config={
+    return verify_text(_said(script), n["source"], cfg, generate)
+
+
+def verify_text(said: str, source: str, cfg: dict, generate) -> list[str]:
+    v = generate(cfg, contents=f"<kaynaklar>\n{source}\n</kaynaklar>\n\n<metin>\n{said}\n</metin>", config={
         "system_instruction": RULE + "Sen titiz bir dogrulama editorusun. Metindeki her olgusal iddiayi (tarih, sayi, isim, ozellik, kosul) "
             "kaynaklarla karsilastir. Kaynakta olmayan, yanlis ya da abartilan iddialari kisa kisa listele. "
             "Genel tavsiye, yorum, soru ve olasilik cumlelerini ('ise yarayabilir' gibi) ve anlami degistirmeyen kisaltmalari sorun sayma. Sorun yoksa bos liste dondur. Bugunun tarihi: " + date.today().isoformat(),

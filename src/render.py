@@ -25,7 +25,7 @@ def load_config() -> dict:
         return yaml.safe_load(f)
 
 
-def render(carousel: dict, out_dir: Path, cfg: dict) -> list[Path]:
+def render(carousel: dict, out_dir: Path, cfg: dict, kind: str | None = None) -> list[Path]:
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=True)
     template = env.get_template("slide.html.j2")
     brand = cfg.get("brand", {})
@@ -44,9 +44,9 @@ def render(carousel: dict, out_dir: Path, cfg: dict) -> list[Path]:
         page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT})
 
         for i, slide in enumerate(slides, start=1):
-            kind = "cover" if i == 1 else ("last" if i == total else "inner")
+            slide_kind = kind or ("cover" if i == 1 else ("last" if i == total else "inner"))
             html = template.render(
-                kind=kind,
+                kind=slide_kind,
                 index=i,
                 total=total,
                 title=slide["title"],

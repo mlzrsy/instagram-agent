@@ -4,6 +4,7 @@
     python src/run.py --dry-run    # her seyi yapar ama PAYLASMAZ
     python src/run.py --live       # dry_run: true olsa bile PAYLASIR
     python src/run.py --news --dry-run   # haber videosu dener
+    python src/run.py --linkedin   # yalnizca ornek LinkedIn postu yazar (video yok, PAYLASMAZ)
     python src/run.py --force      # bugun zaten paylasildiysa bile tekrar paylasir
 
 GitHub Actions bunu her gun otomatik calistirir (.github/workflows/daily.yml).
@@ -26,6 +27,7 @@ from pydantic import BaseModel
 
 from hello_llm import Carousel, build_system_prompt
 import analysis
+import linkedin
 import news
 import video
 from publish import (build_caption, configure_cloudinary, graph, prepare_reel, prepare_story, profile_photo, publish_carousel,
@@ -322,7 +324,7 @@ def news_script(cfg: dict, history: list[dict], client) -> dict | None:
         return check_video(s, c) or news.verify(s, item, c, gen)
     script = approved(lambda c, t, cl, fb: write_script(c, t, cl, fb, news.brief(item)), check_news, cfg, item["topic"], client, attempts=3)
     script["caption"] = f"{script['caption']}\n\nKaynak: {', '.join(item['sites'])}"
-    return script
+    return {**script, "facts": item["source"]}   # LinkedIn postu da ayni kaynaga dayansin
 
 
 def main() -> None:
@@ -333,7 +335,7 @@ def main() -> None:
     if cfg.get("paused"):
         print("Agent durdurulmus (config.yaml -> paused: true). Bugun bir sey yapilmadi.")
         return
-    dry_run = (cfg.get("dry_run", True) and "--live" not in sys.argv) or "--dry-run" in sys.argv
+    dry_run = (cfg.get("dry_run", True) and "--live" not in sys.argv) or bool({"--dry-run", "--linkedin"} & set(sys.argv))
 
     history = load_history()
     today = datetime.now(TZ).date().isoformat()
@@ -375,6 +377,10 @@ def main() -> None:
 
     out = ROOT / "output"
     out.mkdir(exist_ok=True)
+    if "--linkedin" in sys.argv:
+        content = tip_content(cfg, topic, client, write_script, check_video)
+        linkedin.share(cfg, content, (topic_source(cfg, topic) or {}).get("source"), "tip", client, dry_run=True)
+        return
     reel = None
     if fmt == "video":
         try:
@@ -412,8 +418,10 @@ def main() -> None:
 
     caption = build_caption(content)
     print(f"\n--- Caption ---\n{caption}\n---------------")
+    facts = content.get("facts") or (topic_source(cfg, topic) or {}).get("source")
 
     if dry_run:
+        linkedin.share(cfg, content, facts, slot, client, dry_run=True)
         print("\nDRY RUN: sonuc output/ icinde, Instagram'a paylasilmadi.")
         return
 
@@ -438,6 +446,11 @@ def main() -> None:
     save_history(history)      # once hafiza: story hata verse bile ayni gonderi tekrarlanmaz
     if reel:
         share_story(cfg, ig_id, token, video_url)
+    url = linkedin.share(cfg, content, facts, slot, client, dry_run=False,
+                         allowed=lambda: "--force" in sys.argv or may_publish(cfg, datetime.now(TZ)))
+    if url:
+        history[-1]["linkedin"] = url
+        save_history(history)
 
 
 if __name__ == "__main__":

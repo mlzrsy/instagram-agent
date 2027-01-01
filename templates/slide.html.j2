@@ -47,6 +47,8 @@
 
   .cover .title { font-size: 104px; }
   .cover .body { font-size: 46px; color: var(--gold); font-weight: 700; }
+  .card .title { font-size: 104px; }
+  .card .body { font-size: 46px; color: var(--gold); font-weight: 700; }
   .inner .title { font-size: 76px; }
   .inner .body { font-size: 46px; }
   .last .title { font-size: 84px; }
@@ -65,11 +67,11 @@
 <div class="frame {{ kind }}">
   <div class="top">
     <span class="handle">{{ handle }}</span>
-    <span>{{ index }}/{{ total }}</span>
+    {% if kind != "card" %}<span>{{ index }}/{{ total }}</span>{% endif %}
   </div>
 
   <div class="content" id="content">
-    {% if kind == "cover" %}
+    {% if kind in ("cover", "card") %}
       <div class="pill">{{ tag }}</div>
     {% elif kind == "inner" %}
       <div class="num">{{ "%02d" % (index - 1) }}</div>
@@ -80,14 +82,14 @@
     <div class="body" id="body">{{ body }}</div>
   </div>
 
-  <div class="bottom">
+  {% if kind != "card" %}<div class="bottom">
     <div class="progress">
       {% for i in range(1, total + 1) %}<span class="{{ 'on' if i == index else '' }}"></span>{% endfor %}
     </div>
     {% if kind == "cover" %}<span class="cta">Kaydır →</span>
     {% elif kind == "last" %}<span class="cta">Kaydet &amp; takip et</span>
     {% else %}<span class="ai-note">{{ footer }}</span>{% endif %}
-  </div>
+  </div>{% endif %}
 </div>
 <script>
   // Metin tasarsa yazı boyutunu küçült (taşma koruması)

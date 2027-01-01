@@ -31,6 +31,19 @@ analysis:
   measure_after_hours: 20
   weights: {views: 1, likes: 5, comments: 10, shares: 15}
 
+# ---- LinkedIn ----
+# Instagram'da her paylasimdan hemen sonra ayni konuda Ingilizce, yazi agirlikli bir post + tek gorsel paylasilir.
+# GitHub Secret LINKEDIN_ACCESS_TOKEN yoksa atlanir. Hata olursa Instagram etkilenmez, GitHub'da bildirim (issue) acilir.
+linkedin:
+  enabled: true
+  name: "Meliz Ersoy"      # gorselin ust kosesinde
+  card_tag: "ASO & Growth"
+  min_chars: 1100
+  max_chars: 1900          # LinkedIn siniri 3000
+  max_hashtags: 4
+  signature: "P.S. I offer ASO and growth consulting for mobile apps. If you'd like a second pair of eyes on yours, my DMs are open."   # yalnizca ipucu postlarinda; istemezsen bos birak
+  banned_phrases: ["guarantee", "game-changer", "game changer", "fast-paced world"]
+
 # ---- Haber videolari ----
 # Gunun ipucu videosuna EK olarak, onemli bir teknoloji haberi varsa gunde 1 haber videosu.
 news:

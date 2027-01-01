@@ -16,7 +16,7 @@ on:
         description: "Calistirma modu"
         type: choice
         default: dry-run
-        options: [dry-run, dry-run-haber, config, live]
+        options: [dry-run, dry-run-haber, linkedin-ornek, linkedin-kontrol, config, live]
       topic:
         description: "Konu (bos birakilirsa agent secer)"
         type: string
@@ -58,6 +58,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LAST_ATTEMPT: ${{ github.event.schedule == '23 12 * * *' }}
           TOPIC: ${{ github.event.inputs.topic }}
           PYTHONUNBUFFERED: "1"
@@ -68,6 +69,8 @@ jobs:
           case "$MODE" in
             dry-run) python src/run.py --dry-run "${ARGS[@]}" ;;
             dry-run-haber) python src/run.py --dry-run --news ;;
+            linkedin-ornek) python src/run.py --linkedin "${ARGS[@]}" ;;
+            linkedin-kontrol) python src/linkedin.py ;;
             live)    python src/run.py --live "${ARGS[@]}" ;;
             *)       python src/run.py "${ARGS[@]}" ;;
           esac
@@ -80,8 +83,18 @@ jobs:
           git add data/history.json
           git diff --cached --quiet || (git commit -m "Agent kaydi: $(date -u +%F)" && git push)
 
+      - name: LinkedIn hata bildirimi
+        if: always() && hashFiles('output/linkedin_error.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { cat output/linkedin_error.txt; echo; echo "Instagram gonderisi yayinda. Calisma kaydi: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; } > /tmp/body.md
+          N=$(gh issue list --state open --search "LinkedIn postu paylasilamadi in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$N" ]; then gh issue comment "$N" --body-file /tmp/body.md
+          else gh issue create --title "LinkedIn postu paylasilamadi" --body-file /tmp/body.md; fi
+
       - name: Hata bildirimi (gunun son denemesi de basarisizsa)
-        if: failure() && ((github.event_name == 'workflow_dispatch' && !startsWith(github.event.inputs.mode, 'dry-run')) || github.event.schedule == '23 12 * * *')
+        if: failure() && ((github.event_name == 'workflow_dispatch' && !startsWith(github.event.inputs.mode, 'dry-run') && !startsWith(github.event.inputs.mode, 'linkedin')) || github.event.schedule == '23 12 * * *')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

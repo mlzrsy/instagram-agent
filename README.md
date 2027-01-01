@@ -26,6 +26,12 @@ Günün ipucuna ek olarak, önemli bir teknoloji haberi varsa günde 1 haber vid
 - **Elle haber eklemek:** `news.queue` · **Kapatmak:** `news.enabled: false`
 - **Story:** her video story'ye de konur · kapatmak için `video.share_to_story: false`
 
+## LinkedIn
+Her Instagram paylaşımından sonra aynı konuda İngilizce, yazı ağırlıklı bir LinkedIn postu (tek görselle) paylaşılır. Video LinkedIn'e yüklenmez.
+- **Yazım kuralları:** `prompts/linkedin.md` · **Uzunluk, imza, görsel etiketi, kapatma:** `config.yaml` → `linkedin`
+- **Token:** GitHub Secret `LINKEDIN_ACCESS_TOKEN` (izinler: `openid`, `profile`, `w_member_social`). 60 gün geçerli; süresi dolunca GitHub'da bildirim açılır ve yenisi gerekir. Token yoksa yalnızca Instagram paylaşılır
+- **Denemek:** Actions → Run workflow → `linkedin-ornek` (örnek yazı, paylaşmaz) ya da `linkedin-kontrol` (token'ı dener, paylaşmaz)
+
 ## Kontrol (kod bilmeden)
 - **Durdurmak:** GitHub → Actions → "Gunluk Instagram paylasimi" → `...` → **Disable workflow** (telefondan da olur). Ya da `config.yaml` → `paused: true`
 - **Paylaşmadan denemek:** Actions → Run workflow → mode: `dry-run` (slaytlar çalışmanın "Artifacts" bölümüne düşer)
@@ -35,7 +41,7 @@ Günün ipucuna ek olarak, önemli bir teknoloji haberi varsa günde 1 haber vid
 - **Yanlış gönderi:** Instagram uygulamasından elle sil
 
 ## Gizli bilgiler
-GitHub → Settings → Secrets and variables → Actions: `GEMINI_API_KEY`, `IG_ACCESS_TOKEN`, `CLOUDINARY_URL`. Lokalde `.env` (asla commit edilmez).
+GitHub → Settings → Secrets and variables → Actions: `GEMINI_API_KEY`, `IG_ACCESS_TOKEN`, `CLOUDINARY_URL`, `LINKEDIN_ACCESS_TOKEN`. Lokalde `.env` (asla commit edilmez).
 
 ## Kurulum (Mac)
 ```bash
