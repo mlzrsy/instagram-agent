@@ -202,6 +202,24 @@
     "permalink": "https://www.instagram.com/reel/DhmxIwKPzhC/",
     "format": "video",
     "model": "gemini-3.8-flash",
-    "seconds": 465
+    "seconds": 465,
+    "metrics": {
+      "views": 531,
+      "likes": 2,
+      "comments": 0,
+      "shares": 3,
+      "age_h": 24
+    }
+  },
+  {
+    "date": "2027-01-01",
+    "at": "2027-01-01T11:49:49+03:00",
+    "kind": "tip",
+    "topic": "Promoted In-App Purchase ile App Store arama görünürlüğünü artırma",
+    "media_id": "17967997665256229",
+    "permalink": "https://www.instagram.com/reel/DhpaP6WOpHO/",
+    "format": "video",
+    "model": "gemini-3.8-flash",
+    "seconds": 874
   }
 ]
