@@ -220,6 +220,25 @@
     "permalink": "https://www.instagram.com/reel/DhpaP6WOpHO/",
     "format": "video",
     "model": "gemini-3.8-flash",
-    "seconds": 874
+    "seconds": 874,
+    "metrics": {
+      "views": 1116,
+      "likes": 4,
+      "comments": 0,
+      "shares": 4,
+      "age_h": 23
+    }
+  },
+  {
+    "date": "2027-01-02",
+    "at": "2027-01-02T11:25:10+03:00",
+    "kind": "tip",
+    "topic": "App Store ekran görüntülerini Claude'a hazırlatmak: ASO Shots",
+    "media_id": "18130827478912340",
+    "permalink": "https://www.instagram.com/reel/Dhr8QsGSgIo/",
+    "format": "video",
+    "model": "gemini-3.8-flash",
+    "seconds": 1790,
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:share:7545042968131317760/"
   }
 ]
