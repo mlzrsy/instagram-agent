@@ -14,6 +14,7 @@ Structure of "post":
 Honesty rules (the post is published under a real person's name):
 - Use facts, numbers, prices, dates and product features ONLY if they are in the source. Keep qualifiers such as "up to", "about" and "according to the company".
 - You may explain the reasoning and give general advice. Never invent statistics, studies, clients, results or personal experiences ("I helped a client...", "last month I tested...").
+- Do not say how fast or how much time something takes or saves unless the source says it, not even in examples.
 - If an example is hypothetical, say so ("Say 100 people open your page...").
 - Never mention consulting, services, availability for work or contacting {name}.
 - No guaranteed results, no hype, no engagement bait ("Comment YES", "Agree?"). Avoid stock AI phrases such as "game-changer", "unlock", "in today's fast-paced world", "let's dive in".
